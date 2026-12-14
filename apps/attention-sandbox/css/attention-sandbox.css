@@ -1,0 +1,77 @@
+.att-note {
+  margin-bottom: var(--app-space-5);
+  padding: var(--app-space-3) var(--app-space-4);
+}
+
+.att-gap {
+  margin-top: var(--app-space-3);
+}
+
+/* --w is the attention weight (0 to 1) set per element. */
+.att-token {
+  background: color-mix(in srgb, var(--app-color-accent) calc(var(--w, 0) * 60%), var(--app-color-surface));
+}
+
+.att-token[aria-pressed='true'] {
+  border-width: 3px;
+  border-color: var(--app-color-accent);
+}
+
+.att-scroll {
+  overflow: auto;
+}
+
+.att-map {
+  border-collapse: collapse;
+  font: 400 0.7rem var(--app-font-mono);
+}
+
+.att-map th {
+  padding: var(--app-space-1) var(--app-space-2);
+  font-weight: 400;
+  color: var(--app-color-muted);
+  white-space: nowrap;
+}
+
+.att-map thead th {
+  writing-mode: vertical-rl;
+  text-align: left;
+}
+
+.att-map td {
+  padding: 1px;
+}
+
+.att-cell {
+  display: block;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 1px solid var(--app-color-border);
+  border-radius: var(--app-radius-sm);
+  background: color-mix(in srgb, var(--app-color-accent) calc(var(--w, 0) * 100%), var(--app-color-surface-2));
+  cursor: pointer;
+}
+
+.att-cell.is-masked {
+  background: repeating-linear-gradient(45deg, transparent 0 4px, var(--app-color-border) 4px 6px);
+}
+
+.att-map tr.is-selected th {
+  color: var(--app-color-accent);
+}
+
+.att-top {
+  display: grid;
+  gap: var(--app-space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.att-top li {
+  display: grid;
+  grid-template-columns: minmax(5rem, 9rem) minmax(0, 1fr) 4rem;
+  align-items: center;
+  gap: var(--app-space-3);
+  font: 400 0.8rem var(--app-font-mono);
+}

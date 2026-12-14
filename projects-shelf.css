@@ -1,0 +1,637 @@
+/* Projects section: 3D book shelf + detail sheet. Scoped to #projects, .bs-detail and .bs-cursor.
+   Colours come from the site's theme variables in style.css (--bg, --fg, --muted, --accent). */
+#projects.bs-section {
+  --bs-h: min(40vh, 27vw);
+  --bs-ease: cubic-bezier(.2, .8, .2, 1);
+  --bs-rule: color-mix(in srgb, var(--fg) 55%, transparent);
+  --bs-rule-soft: color-mix(in srgb, var(--fg) 16%, transparent);
+  --bs-spine: color-mix(in srgb, var(--fg) 9%, var(--bg));
+  --bs-on-accent: var(--bg);
+
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 1.1rem;
+  padding: 6.5rem 0 3rem;
+  overflow: hidden;
+}
+
+.bs-head {
+  text-align: center;
+}
+
+.bs-head h2 {
+  margin: 0;
+}
+
+.bs-measure {
+  position: absolute;
+  height: var(--bs-h);
+  width: 1px;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.bs-lbl {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 0.66rem;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Category tabs with a sliding indicator */
+.bs-tabs {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  max-width: calc(100% - 2rem);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.bs-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.bs-tab-ind {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  background: var(--accent);
+  pointer-events: none;
+  transition: transform 0.6s var(--bs-ease), width 0.6s var(--bs-ease);
+}
+
+.bs-tab {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 1.6rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--bs-rule);
+  background: transparent;
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.45s var(--bs-ease);
+}
+
+.bs-tab + .bs-tab {
+  margin-left: -1px;
+}
+
+.bs-tab[aria-pressed="true"] {
+  color: var(--bs-on-accent);
+}
+
+.bs-tab:focus-visible,
+.bs-open:focus-visible,
+.bs-arrow:focus-visible,
+.bs-close:focus-visible,
+.bs-d-cta:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* The shelf */
+.bs-shelf-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.bs-shelf {
+  position: relative;
+  z-index: 1;
+  height: calc(var(--bs-h) + 80px);
+  perspective: 2200px;
+  perspective-origin: 50% 50%;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.bs-shelf.bs-no-cursor,
+.bs-shelf.bs-no-cursor * {
+  cursor: none;
+}
+
+.bs-stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+
+.bs-tape {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.bs-face {
+  position: absolute;
+  top: calc(var(--bs-h) / -2);
+  height: var(--bs-h);
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.bs-face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: var(--shade, 0);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* Spine: drawn in CSS, title running down the spine */
+.bs-sp {
+  width: var(--bs-ws);
+  left: calc(var(--bs-ws) / -2);
+  transform: translateZ(calc(var(--bs-d) / 2 - 0.5px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem 0 0.8rem;
+  border: 1px solid var(--bs-rule-soft);
+  color: var(--fg);
+  background:
+    linear-gradient(90deg,
+      rgb(0 0 0 / 26%) 0%,
+      transparent 14%,
+      rgb(255 255 255 / 7%) 26%,
+      transparent 40%,
+      transparent 82%,
+      rgb(0 0 0 / 28%) 100%),
+    var(--bs-spine);
+}
+
+.bs-sp-num {
+  font-family: var(--font-mono);
+  font-size: calc(var(--bs-ws) * 0.2);
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.bs-sp-title {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  writing-mode: vertical-rl;
+  font-family: var(--font-display);
+  font-size: calc(var(--bs-ws) * 0.46);
+  letter-spacing: 0.08em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.bs-sp-stripe {
+  width: 46%;
+  height: 0.3rem;
+  background: var(--accent);
+}
+
+/* Cover: the project's own artwork in an editorial frame */
+.bs-cv {
+  width: var(--bs-d);
+  left: calc(var(--bs-d) / -2);
+  transform: rotateY(90deg) translateZ(calc(var(--bs-ws) / 2 - 0.5px));
+  display: flex;
+  flex-direction: column;
+  padding: 9% 9% 8%;
+  border: 1px solid var(--bs-rule-soft);
+  color: var(--fg);
+  background:
+    radial-gradient(circle at 50% 46%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 62%),
+    linear-gradient(165deg, color-mix(in srgb, var(--fg) 11%, var(--bg)), color-mix(in srgb, var(--fg) 3%, var(--bg)));
+  box-shadow: 0 28px 54px -22px rgb(0 0 0 / calc(var(--o, 0) * 0.55));
+}
+
+.bs-cv::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, rgb(255 255 255 / 9%), transparent 38%);
+  pointer-events: none;
+}
+
+.bs-cv-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: max(0.5rem, calc(var(--bs-d) * 0.05));
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.bs-cv-num {
+  padding: 0.15em 0.4em;
+  border: 1px solid var(--bs-rule);
+}
+
+.bs-cv-cat {
+  color: var(--muted);
+  text-align: right;
+}
+
+.bs-cv-art {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  margin: 8% 0;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 18px rgb(0 0 0 / 35%));
+  pointer-events: none;
+}
+
+.bs-cv-title {
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--bs-rule-soft);
+  font-family: var(--font-display);
+  font-size: calc(var(--bs-d) * 0.13);
+  letter-spacing: 0.05em;
+  line-height: 1;
+}
+
+/* Arrows */
+.bs-arrow {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 1rem);
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--bs-rule-soft);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  color: var(--fg);
+  cursor: pointer;
+  transition: border-color 0.3s, color 0.3s;
+}
+
+.bs-arrow:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.bs-prev { left: max(1rem, 4vw); }
+.bs-next { right: max(1rem, 4vw); }
+
+/* Caption with masked line swaps */
+.bs-caption {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  width: min(92vw, 760px);
+}
+
+.bs-cap-line {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  text-align: center;
+}
+
+.bs-cap-line > span {
+  display: block;
+  will-change: transform;
+}
+
+.bs-cap-line > span:not(:first-child) {
+  position: absolute;
+  inset: 0 0 auto;
+}
+
+.bs-cap-title {
+  font-family: var(--font-display);
+  font-size: 2.1rem;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+}
+
+.bs-cap-sub {
+  color: var(--accent);
+}
+
+.bs-cap-year {
+  color: var(--muted);
+}
+
+.bs-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 1.7rem;
+  padding: 0 0.8rem;
+  margin-top: 0.3rem;
+  border: 1px solid var(--accent);
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+  transition: background-color 0.35s var(--bs-ease), color 0.35s var(--bs-ease);
+}
+
+.bs-open:hover {
+  background: var(--accent);
+  color: var(--bs-on-accent);
+}
+
+/* Grain, kept inside the section */
+.bs-grain {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0.35;
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.45 0 0 0 0 0.42 0 0 0 0 0.38 0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
+}
+
+:root[data-theme="light"] .bs-grain {
+  mix-blend-mode: multiply;
+  opacity: 0.45;
+}
+
+/* Custom cursor: shown only while the mouse is over the shelf */
+.bs-cursor {
+  --bs-ease: cubic-bezier(.2, .8, .2, 1);
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 950; /* below the desktop simulator overlay (1000) */
+  width: 58px;
+  height: 58px;
+  margin: -29px 0 0 -29px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s;
+  will-change: transform;
+}
+
+.bs-cursor.is-on {
+  opacity: 1;
+}
+
+@media not (pointer: fine) {
+  .bs-cursor { display: none; }
+}
+
+.bs-cursor-ring {
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid var(--fg);
+  border-radius: 50%;
+  transition: transform 0.5s var(--bs-ease), background-color 0.4s var(--bs-ease), border-color 0.4s var(--bs-ease);
+}
+
+.bs-cursor-dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: var(--fg);
+  transition: transform 0.4s var(--bs-ease);
+}
+
+.bs-cursor-label {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--bg);
+  font: 400 10px/1 var(--font-mono);
+  letter-spacing: 0.12em;
+  transform: scale(0);
+  transition: transform 0.45s var(--bs-ease);
+}
+
+.bs-cursor.is-spine .bs-cursor-ring { transform: scale(0.72); }
+.bs-cursor.is-open .bs-cursor-ring {
+  transform: scale(1.75);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.bs-cursor.is-open .bs-cursor-dot { transform: scale(0); }
+.bs-cursor.is-open .bs-cursor-label { transform: scale(1); }
+
+/* Detail sheet: above the site's nav, below the desktop simulator overlay */
+.bs-detail {
+  --bs-rule: color-mix(in srgb, var(--fg) 55%, transparent);
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  visibility: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 5vw;
+  padding: 104px 6vw 52px 7vw;
+  background: var(--bg);
+  color: var(--fg);
+  will-change: clip-path, transform, opacity;
+}
+
+.bs-close {
+  position: absolute;
+  left: 2rem;
+  top: 2rem;
+  z-index: 5;
+  height: 1.6rem;
+  padding: 0 0.7rem;
+  border: 1px solid var(--bs-rule);
+  background: transparent;
+  color: var(--fg);
+  cursor: pointer;
+}
+
+.bs-close:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.bs-detail-info {
+  min-width: 0;
+  max-width: 34rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.bs-d-mask { overflow: hidden; }
+.bs-d-rise { will-change: transform; }
+.bs-d-sub { color: var(--accent); }
+
+.bs-d-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.6rem, 6vw, 5.5rem);
+  line-height: 0.95;
+  letter-spacing: 0.02em;
+  overflow-wrap: break-word;
+}
+
+.bs-d-meta { color: var(--muted); }
+
+.bs-d-synopsis {
+  max-width: 46ch;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-weight: 300;
+  font-size: 0.9rem;
+  line-height: 1.7;
+}
+
+.bs-d-credit {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  overflow-wrap: anywhere;
+}
+
+.bs-d-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.4rem;
+}
+
+.bs-d-cta {
+  display: inline-flex;
+  align-items: center;
+  height: 2.75rem;
+  padding: 0 1.25rem;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background-color 0.35s, color 0.35s;
+}
+
+.bs-d-cta:hover {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.bs-detail-poster {
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bs-poster-svg {
+  display: block;
+  width: auto;
+  height: min(74vh, calc(40vw * 675 / 375));
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: 375 / 675;
+}
+
+.bs-poster-bg-a { stop-color: color-mix(in srgb, var(--fg) 12%, var(--bg)); }
+.bs-poster-bg-b { stop-color: color-mix(in srgb, var(--fg) 3%, var(--bg)); }
+.bs-poster-glow { stop-color: var(--accent); }
+.bs-poster-num {
+  fill: var(--fg);
+  font-family: var(--font-display);
+}
+.bs-poster-rule { stroke: var(--bs-rule); }
+
+@media (max-width: 860px) {
+  .bs-detail {
+    grid-template-columns: 1fr;
+    align-content: start;
+    overflow-y: auto;
+    padding: 5.5rem 1.5rem 2.75rem;
+    gap: 1.75rem;
+  }
+  .bs-detail-poster { order: -1; height: auto; }
+  .bs-poster-svg { height: min(44svh, 380px); max-width: 76vw; }
+  .bs-detail-info { max-width: 100%; gap: 0.9rem; }
+  .bs-d-title { font-size: 2.6rem; }
+}
+
+@media (max-width: 767px) {
+  #projects.bs-section {
+    --bs-h: min(62vw, 40svh);
+    padding: 5.5rem 0 2.5rem;
+  }
+  .bs-tab { padding: 0 0.5rem; font-size: 0.56rem; }
+  .bs-cap-title { font-size: 1.6rem; }
+  #projects .bs-caption { width: calc(100% - 6.5rem); }
+  .bs-arrow { width: 2.25rem; height: 2.25rem; }
+  .bs-prev { left: 0.5rem; }
+  .bs-next { right: 0.5rem; }
+  .bs-close { left: 1rem; top: 1.3rem; }
+}
+
+/* Books fade out at the edges instead of meeting the page's side dots. */
+.bs-shelf {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+
+.bs-caption {
+  width: min(92vw, 30rem);
+}
+
+/* The page's 3D backdrop stays dark here in both themes, so in light mode the text
+   gets the same light card the other sections use. */
+:root[data-theme="light"] .bs-head,
+:root[data-theme="light"] .bs-tabs,
+:root[data-theme="light"] .bs-caption {
+  background: var(--card-bg);
+  -webkit-backdrop-filter: blur(14px) saturate(130%);
+  backdrop-filter: blur(14px) saturate(130%);
+}
+
+:root[data-theme="light"] .bs-head {
+  padding: 1rem 2.5rem;
+  border-top: var(--hairline) solid var(--card-border);
+}
+
+:root[data-theme="light"] .bs-caption {
+  padding: 1rem 1.5rem 1.1rem;
+  border-top: var(--hairline) solid var(--card-border);
+}

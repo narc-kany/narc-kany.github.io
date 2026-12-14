@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DAG Visualizer — Apps</title>
+  <meta name="description" content="Step through a task graph, watch parallel execution waves and catch dependency cycles.">
+  <script>/* APPS_THEME_BOOT */(function(){var t=null;try{t=localStorage.getItem('apps-portfolio-theme');}catch(e){}if(t!=='dark'&&t!=='light'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}var r=document.documentElement;r.classList.remove('no-js');r.classList.add(t);r.setAttribute('data-theme',t);})();</script>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../shared/dist/apps.css">
+  <link rel="stylesheet" href="css/dag-visualizer.css">
+</head>
+<body data-app="dag-visualizer">
+  <div id="app-chrome"></div>
+  <main class="app-stage fill" id="main">
+    <h1>DAG Visualizer</h1>
+    <p class="muted">Each step finishes the running tasks and starts every task whose dependencies are done, up to the worker limit.</p>
+    <noscript><p class="panel">This app needs JavaScript.</p></noscript>
+
+    <div class="app-layout">
+      <div>
+        <section class="panel" aria-labelledby="dag-run-title">
+          <h2 id="dag-run-title">Execution</h2>
+          <label class="field">Preset graph<select class="select" id="dag-preset"></select></label>
+          <div class="row dag-gap">
+            <button class="btn btn-primary" type="button" id="dag-run" data-ripple>Run</button>
+            <button class="btn" type="button" id="dag-step" data-ripple>Step</button>
+            <button class="btn" type="button" id="dag-reset" data-ripple>Reset</button>
+          </div>
+          <label class="field dag-gap"><span>Workers: <output id="dag-workers-value"></output></span>
+            <input class="slider" type="range" id="dag-workers" min="1" max="4" step="1">
+          </label>
+          <label class="field">Speed<select class="select" id="dag-speed"></select></label>
+        </section>
+
+        <section class="panel" aria-labelledby="dag-edit-title">
+          <h2 id="dag-edit-title">Edit graph</h2>
+          <form id="dag-add-form" class="dag-inline">
+            <label class="field">New task<input class="input" id="dag-new-task" maxlength="18" autocomplete="off"></label>
+            <button class="btn" id="dag-add">Add</button>
+          </form>
+          <div class="dag-pair dag-gap">
+            <label class="field">From<select class="select" id="dag-from"></select></label>
+            <label class="field">To<select class="select" id="dag-to"></select></label>
+          </div>
+          <div class="row dag-gap">
+            <button class="btn" type="button" id="dag-connect">Connect</button>
+            <button class="btn" type="button" id="dag-disconnect">Disconnect</button>
+          </div>
+          <div class="dag-inline dag-gap">
+            <label class="field">Task<select class="select" id="dag-remove-task"></select></label>
+            <button class="btn" type="button" id="dag-remove">Remove</button>
+          </div>
+        </section>
+      </div>
+
+      <div>
+        <section class="panel" aria-labelledby="dag-graph-title">
+          <h2 id="dag-graph-title">Graph</h2>
+          <p id="dag-status" class="dag-status" aria-live="polite"></p>
+          <div class="meter" aria-hidden="true"><span id="dag-meter"></span></div>
+          <div class="dag-canvas" id="dag-view" tabindex="0" aria-label="Task graph"></div>
+          <ul class="dag-legend" aria-label="Task states" id="dag-tasks"></ul>
+        </section>
+        <section class="panel" aria-labelledby="dag-log-title">
+          <h2 id="dag-log-title">Log</h2>
+          <p class="muted">Topological order: <span id="dag-order"></span></p>
+          <ol class="log" id="dag-log"></ol>
+        </section>
+      </div>
+    </div>
+  </main>
+  <script src="../../assets/js/apps.js"></script>
+  <script src="../shared/dist/apps.js"></script>
+  <script src="js/data/presets.js"></script>
+  <script src="js/core/DagEngine.js"></script>
+  <script src="js/ui/GraphView.js"></script>
+  <script src="js/ui/Panels.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

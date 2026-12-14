@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Attention Sandbox — Apps</title>
+  <meta name="description" content="See how scaled dot-product attention spreads weight across tokens, using illustrative seeded vectors.">
+  <script>/* APPS_THEME_BOOT */(function(){var t=null;try{t=localStorage.getItem('apps-portfolio-theme');}catch(e){}if(t!=='dark'&&t!=='light'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}var r=document.documentElement;r.classList.remove('no-js');r.classList.add(t);r.setAttribute('data-theme',t);})();</script>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../shared/dist/apps.css">
+  <link rel="stylesheet" href="css/attention-sandbox.css">
+</head>
+<body data-app="attention-sandbox">
+  <div id="app-chrome"></div>
+  <main class="app-stage fill" id="main">
+    <h1>Attention Sandbox</h1>
+    <p class="muted">Each row shows how one token splits its attention across the others: softmax(Q·K / √d / temperature).</p>
+    <p class="panel att-note"><strong>Illustrative only.</strong> The vectors are seeded random numbers plus a simple bias for each head. These weights are not output from a real model.</p>
+    <noscript><p class="panel">This app needs JavaScript.</p></noscript>
+
+    <div class="app-layout">
+      <div>
+        <section class="panel" aria-labelledby="att-input-title">
+          <h2 id="att-input-title">Input</h2>
+          <label class="field">Sample<select class="select" id="att-sample"></select></label>
+          <label class="field att-gap">Text<textarea class="input" id="att-text" rows="3"></textarea></label>
+        </section>
+        <section class="panel" aria-labelledby="att-head-title">
+          <h2 id="att-head-title">Attention head</h2>
+          <div class="row" id="att-heads" role="group" aria-label="Attention head"></div>
+          <p class="muted att-gap" id="att-head-description"></p>
+          <label class="field"><span>Temperature: <output id="att-temperature-value"></output></span>
+            <input class="slider" type="range" id="att-temperature" min="0.2" max="3" step="0.1">
+          </label>
+          <label class="switch att-gap"><input type="checkbox" role="switch" id="att-causal"> Causal mask (no looking ahead)</label>
+        </section>
+      </div>
+
+      <div>
+        <section class="panel" aria-labelledby="att-tokens-title">
+          <h2 id="att-tokens-title">Tokens</h2>
+          <p class="muted" id="att-status" aria-live="polite"></p>
+          <div class="row" id="att-tokens" role="group" aria-label="Choose a query token"></div>
+        </section>
+        <section class="panel" aria-labelledby="att-map-title">
+          <h2 id="att-map-title">Heatmap</h2>
+          <p class="muted">Rows are queries, columns are keys.</p>
+          <div class="att-scroll"><table class="att-map" id="att-map"></table></div>
+        </section>
+        <section class="panel" aria-labelledby="att-top-title">
+          <h2 id="att-top-title">Strongest links</h2>
+          <ol class="att-top" id="att-top" aria-live="polite"></ol>
+          <p class="muted">Spread of this row (entropy, bits): <output id="att-entropy"></output></p>
+        </section>
+      </div>
+    </div>
+  </main>
+  <script src="../../assets/js/apps.js"></script>
+  <script src="../shared/dist/apps.js"></script>
+  <script src="js/data/samples.js"></script>
+  <script src="js/core/AttentionEngine.js"></script>
+  <script src="js/ui/views.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

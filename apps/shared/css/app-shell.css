@@ -1,0 +1,42 @@
+.app-stage {
+  width: min(74rem, 100%);
+  margin: 0 auto;
+  padding: var(--app-space-6) var(--app-space-4);
+}
+
+.app-stage.fill {
+  min-height: calc(100vh - var(--app-topbar-height));
+}
+
+/* Two-column app layout: controls beside the view, stacked on narrow screens. */
+.app-layout {
+  display: grid;
+  grid-template-columns: minmax(16rem, 20rem) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--app-space-5);
+}
+
+.app-layout > *,
+.app-layout .panel {
+  min-width: 0;
+}
+
+.app-layout > * {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--app-space-4);
+  min-width: 0;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--app-space-2);
+}
+
+@media (max-width: 52rem) {
+  .app-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

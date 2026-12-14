@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apps — Sivanesh S</title>
+  <meta name="description" content="Small interactive apps about AI engineering and systems that run entirely in your browser.">
+  <script>/* APPS_THEME_BOOT */(function(){var t=null;try{t=localStorage.getItem('apps-portfolio-theme');}catch(e){}if(t!=='dark'&&t!=='light'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}var r=document.documentElement;r.classList.remove('no-js');r.classList.add(t);r.setAttribute('data-theme',t);})();</script>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="shared/dist/apps.css">
+  <link rel="stylesheet" href="home/home.css">
+  <!-- gen:start:jsonld -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"Apps","itemListElement":[{"@type":"ListItem","position":1,"name":"DAG Visualizer","url":"https://narc-kany.github.io/apps/dag-visualizer/index.html","description":"Step through a task graph, watch parallel execution waves and catch dependency cycles."},{"@type":"ListItem","position":2,"name":"Attention Sandbox","url":"https://narc-kany.github.io/apps/attention-sandbox/index.html","description":"See how scaled dot-product attention spreads weight across tokens, using illustrative seeded vectors."},{"@type":"ListItem","position":3,"name":"macOS Desktop Simulator","url":"https://narc-kany.github.io/macos/index.html","description":"A desktop in the browser with windows, a dock and built-in apps. Simulator by LikhithSP; not affiliated with Apple."}]}</script>
+  <!-- gen:end:jsonld -->
+</head>
+<body>
+  <div id="app-chrome"></div>
+  <main class="app-stage fill" id="main">
+    <header class="home-head" data-reveal>
+      <a class="home-back" href="../index.html">← Back to Portfolio</a>
+      <h1>Apps</h1>
+      <p class="muted">Small interactive tools about AI engineering and systems. Everything runs in your browser.</p>
+      <dl class="stats">
+      <!-- gen:start:stats -->
+      <div class="stat"><dd data-count-up="3">3</dd><dt>Live apps</dt></div>
+      <div class="stat"><dd data-count-up="3">3</dd><dt>Categories</dt></div>
+      <!-- gen:end:stats -->
+      </dl>
+    </header>
+
+    <div class="home-controls">
+      <label class="field home-search">Search
+        <input class="input" type="search" id="app-search" placeholder="Try “graph” or “attention”" autocomplete="off">
+      </label>
+      <div class="row" id="app-filters" role="group" aria-label="Filter by category">
+      <!-- gen:start:filters -->
+      <button class="chip" type="button" data-category="all" aria-pressed="true">All</button>
+      <button class="chip" type="button" data-category="AI" aria-pressed="false">AI</button>
+      <button class="chip" type="button" data-category="Interface" aria-pressed="false">Interface</button>
+      <button class="chip" type="button" data-category="Systems" aria-pressed="false">Systems</button>
+      <!-- gen:end:filters -->
+      </div>
+    </div>
+
+    <p class="muted" id="app-count" aria-live="polite"></p>
+    <ul class="app-grid" id="app-grid" data-stagger>
+      <!-- gen:start:cards -->
+      <li class="app-card panel" data-card="dag-visualizer" data-reveal data-spotlight style="--accent: #f59e0b">
+        <a class="app-card-link" href="dag-visualizer/index.html">
+          <span class="app-card-top"><span class="app-card-icon" aria-hidden="true">⬡</span><span class="app-card-category">Systems</span></span>
+          <h2 class="app-card-title">DAG Visualizer</h2>
+          <p class="app-card-summary">Step through a task graph, watch parallel execution waves and catch dependency cycles.</p>
+          <ul class="app-card-tags"><li class="badge">graph</li><li class="badge">topological sort</li><li class="badge">cycle detection</li><li class="badge">orchestration</li></ul>
+          <span class="app-card-foot"><span class="app-card-launch">Launch <span aria-hidden="true">↗</span></span></span>
+        </a>
+      </li>
+      <li class="app-card panel" data-card="attention-sandbox" data-reveal data-spotlight style="--accent: #8b5cf6">
+        <a class="app-card-link" href="attention-sandbox/index.html">
+          <span class="app-card-top"><span class="app-card-icon" aria-hidden="true">◉</span><span class="app-card-category">AI</span></span>
+          <h2 class="app-card-title">Attention Sandbox</h2>
+          <p class="app-card-summary">See how scaled dot-product attention spreads weight across tokens, using illustrative seeded vectors.</p>
+          <ul class="app-card-tags"><li class="badge">transformer</li><li class="badge">self-attention</li><li class="badge">softmax</li><li class="badge">temperature</li></ul>
+          <span class="app-card-foot"><span class="app-card-launch">Launch <span aria-hidden="true">↗</span></span></span>
+        </a>
+      </li>
+      <li class="app-card panel" data-card="desktop-simulator" data-reveal data-spotlight style="--accent: #0ea5e9">
+        <a class="app-card-link" href="../macos/index.html">
+          <span class="app-card-top"><span class="app-card-icon" aria-hidden="true">▣</span><span class="app-card-category">Interface</span></span>
+          <h2 class="app-card-title">macOS Desktop Simulator</h2>
+          <p class="app-card-summary">A desktop in the browser with windows, a dock and built-in apps. Simulator by LikhithSP; not affiliated with Apple.</p>
+          <ul class="app-card-tags"><li class="badge">react</li><li class="badge">window manager</li><li class="badge">desktop ui</li></ul>
+          <span class="app-card-foot"><span class="app-card-launch">Launch <span aria-hidden="true">↗</span></span></span>
+        </a>
+      </li>
+      <!-- gen:end:cards -->
+    </ul>
+    <p class="panel" id="app-empty" hidden>No apps match. <button class="btn" type="button" id="app-reset">Clear search</button></p>
+  </main>
+  <script src="../assets/js/apps.js"></script>
+  <script src="shared/dist/apps.js"></script>
+  <script src="home/core/fuzzy.js"></script>
+  <script src="home/core/CatalogueState.js"></script>
+  <script src="home/ui/controllers.js"></script>
+  <script src="home/main.js"></script>
+</body>
+</html>

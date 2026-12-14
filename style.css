@@ -507,202 +507,6 @@ section {
 }
 
 /* =========================================
-   PROJECTS LAYOUT & 3D SLIDER
-   ========================================= */
-#projects {
- display: flex;
-  flex-direction: column !important; /* Forces the title and slider to stack vertically */
-  justify-content: center;
-  align-items: center;
-  padding: 8rem 0 2rem 0 !important; /* Removes side padding so the slider can use the full screen width */
-  width: 100vw;
-  overflow: hidden;
-}
-
-/* Ensure the title card sits nicely above the slider */
-.projects-section .text-card.center {
-  margin-bottom: 2rem; /* Creates breathing room between the title and the 3D cards */
-  z-index: 10;
-}
-
-.slides-wrapper {
-  width: 100vw;
-  height: 65vh; /* Gives the slider plenty of vertical room */
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  position: relative;
-}
-
-.project-title-card {
-  position: absolute;
-  top: 6rem;
-  left: 50%;
-  transform: translateX(-50%); 
-  z-index: 20; 
-  width: 90%;
-  max-width: 32rem; 
-  padding: 2rem 3rem;
-}
-
-.project-title-card .h-line {
-  margin-inline: auto; 
-}
-
-.slides-wrapper {
-  width: 100%;
-  height: 100vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  position: relative;
-}
-
-.slides {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-#slides-track {
-  display: grid;
-  width: 100%;
-  height: 100%;
-  justify-content: center;
-  align-content: center;
-}
-
-.slide {
-  grid-area: 1 / -1;
-  position: relative;
-}
-
-.slides button {
-  appearance: none;
-  background: transparent;
-  border: none;
-  color: var(--accent);
-  position: absolute;
-  font-size: 5rem;
-  width: 5rem;
-  height: 5rem;
-  top: 50%;
-  transform: translateY(-50%);
-  transition: opacity 0.3s, color 0.3s;
-  opacity: 0.5;
-  z-index: 5;
-  cursor: pointer;
-  font-family: var(--font-display);
-}
-
-.slides button:hover {
-  opacity: 1;
-  color: var(--fg);
-}
-
-.slides button:focus {
-  outline: none;
-}
-
-#slide-prev { left: 10%; }
-#slide-next { right: 10%; }
-
-/* Decreased Card Size */
-.slideContent {
-  width: 22vw;         /* Reduced from 35vw */
-  height: 31vw;        /* Reduced from 48vw */
-  max-width: 380px;    /* Caps the size so it never gets too massive */
-  max-height: 530px;   /* Keeps the aspect ratio locked */
-  background-size: cover;
-  background-position: center center;
-  background-repeat: no-repeat;
-  transition: transform 0.5s ease-in-out;
-  opacity: 0.7;
-  display: grid;
-  align-content: center;
-  transform-style: preserve-3d;
-  transform: perspective(1000px) translateX(calc(100% * var(--offset)))
-    rotateY(calc(-45deg * var(--dir)));
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
-  text-decoration: none; 
-  color: #fff;
-}
-
-.slideContentInner {
-  transform-style: preserve-3d;
-  transform: translateZ(3rem);
-  transition: opacity 0.3s linear;
-  text-shadow: 0 0.2rem 1rem rgba(0,0,0,0.8);
-  opacity: 0;
-  padding: 2rem;
-  background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0) 100%);
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-}
-
-.slideTitle {
-  font-size: 2.5rem;
-  font-weight: 400;
-  letter-spacing: 0.05em;
-  margin: 0;
-  font-family: var(--font-display);
-  color: var(--accent);
-}
-
-.slideSubtitle {
-  font-size: 0.8rem;
-  font-weight: normal;
-  letter-spacing: 0.2ch;
-  text-transform: uppercase;
-  margin: 0.5rem 0;
-  font-family: var(--font-mono);
-}
-
-.slideSubtitle::before {
-  content: "— ";
-}
-
-.slideDescription {
-  margin: 0;
-  font-size: 0.75rem;
-  letter-spacing: 0.05em;
-  line-height: 1.5;
-  font-family: var(--font-mono);
-  color: #e8e4d9;
-}
-
-.slide[data-active="true"] {
-  z-index: 2;
-  pointer-events: auto;
-}
-
-.slide[data-active="true"] .slideContentInner {
-  opacity: 1;
-}
-
-.slide[data-active="true"] .slideContent {
-  --x: calc(var(--px) - 0.5);
-  --y: calc(var(--py) - 0.5);
-  opacity: 1;
-  transform: perspective(1000px);
-  cursor: pointer;
-  border: var(--hairline) solid var(--card-border);
-}
-
-.slide[data-active="true"] .slideContent:hover {
-  transition: none;
-  transform: perspective(1000px) rotateY(calc(var(--x) * 45deg))
-    rotateX(calc(var(--y) * -45deg));
-}
-
-/* =========================================
    TYPOGRAPHY & ANIMATION
    ========================================= */
 .tag {
@@ -855,13 +659,8 @@ h2 { font-size: clamp(2.2rem, 6vw, 5rem); }
 /* =========================================
    RESPONSIVE DESIGN
    ========================================= */
-@media (width <= 60em) {
-  section {
-    padding: 8rem 3rem 5rem 3rem;
-  }
-  .text-card {
-    max-width: 36rem;
-  }
+/* Name, links and the space kept for the HUD don't fit one row below ~72em. */
+@media (width <= 72em) {
   #top-nav {
     flex-direction: column;
     align-items: flex-start;
@@ -872,15 +671,14 @@ h2 { font-size: clamp(2.2rem, 6vw, 5rem); }
     gap: 1rem;
     flex-wrap: wrap;
   }
-  .slideContent {
-    width: 75vw; 
-    height: 110vw; 
+}
+
+@media (width <= 60em) {
+  section {
+    padding: 8rem 3rem 5rem 3rem;
   }
-  #slide-prev { left: 2%; }
-  #slide-next { right: 2%; }
-  .project-title-card {
-    top: 4rem;
-    padding: 1.5rem;
+  .text-card {
+    max-width: 36rem;
   }
 }
 
@@ -918,11 +716,3 @@ h2 { font-size: clamp(2.2rem, 6vw, 5rem); }
   }
 }
 
-@media (width <= 60em) {
-  /* ... your other mobile rules ... */
-  
-  .slideContent {
-    width: 60vw;    /* Reduced from 75vw */
-    height: 85vw;   /* Reduced from 110vw */
-  }
-}

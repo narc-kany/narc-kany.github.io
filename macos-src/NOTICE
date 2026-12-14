@@ -1,0 +1,33 @@
+Desktop simulator
+
+Original work: "MacOS-Web-Simulator" by LikhithSP
+https://github.com/LikhithSP/MacOS-Web-Simulator
+Its README states the MIT License. No LICENSE file was included in the copy used here.
+
+Hanging charm: "Dhristi Bommai Desktop Dangle" (Dhristi-Bommai), a Python/Tkinter desktop app.
+Its rope physics, bead layout and charm images are ported here (public/dhristi/,
+src/components/dhristi/). The copy used names no author and includes no license; its README
+says it is "intended for personal or local use". Changes: rewritten for the browser, images
+converted to WebP and resized, duplicate charms dropped, the Nimbu Mirchi pieces pre-composed.
+
+Portfolio apps (Messages self-chat, Notes bio, Finder Portfolio folders, Safari start page,
+Terminal): inspired by an "os-portfolio" experiment in another developer's public portfolio
+repository (vanilla JS; no license in the copy reviewed). Only the ideas were taken: the app
+set, a keyword-matched self-chat with suggestion chips, endorsements shown as chat bubbles, and
+a terminal with a small virtual file system and neofetch. All code here was written fresh for
+this React simulator, and all content comes from this site (src/data/). The ASCII art is an
+original neutral emblem.
+
+Not affiliated with, endorsed by or sponsored by Apple Inc. macOS and Mac are trademarks of Apple Inc.
+
+Changes made for this portfolio:
+- Relative asset paths and build output to ../macos/.
+- Apple logo and wordmark artwork replaced with a neutral glyph; related images removed.
+- Weather uses fixed mock data: no location or IP lookups.
+- Video calls show a placeholder: no camera or microphone access.
+- Bundled and linked music tracks removed.
+- Setup wizard skipped on first visit; no password.
+- "Exit to Portfolio" menu item added.
+- Original author's profile links and folder names replaced with the site owner's.
+
+Rebuild: npm ci --ignore-scripts && npm run build

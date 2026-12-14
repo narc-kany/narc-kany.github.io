@@ -1,0 +1,256 @@
+/* Buttons and chips */
+.btn,
+.chip {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--app-space-2);
+  min-height: 2.25rem;
+  padding: var(--app-space-1) var(--app-space-4);
+  border: 1px solid var(--app-color-border);
+  border-radius: var(--app-radius-md);
+  background: var(--app-color-surface);
+  color: var(--app-color-fg);
+  font: 400 0.8rem var(--app-font-mono);
+  cursor: pointer;
+  transition: border-color var(--app-duration), background var(--app-duration);
+}
+
+.btn:hover,
+.chip:hover {
+  border-color: var(--app-color-accent);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-primary,
+.chip[aria-pressed='true'] {
+  border-color: var(--app-color-accent);
+  background: var(--app-color-accent);
+  color: var(--app-color-on-accent);
+}
+
+.btn-ghost {
+  min-width: 2.25rem;
+  padding: var(--app-space-1) var(--app-space-2);
+  background: transparent;
+}
+
+.chip {
+  border-radius: var(--app-radius-pill);
+}
+
+/* Panels */
+.panel {
+  padding: var(--app-space-5);
+  border: 1px solid var(--app-color-border);
+  border-radius: var(--app-radius-lg);
+  background: var(--app-color-surface);
+  box-shadow: var(--app-shadow-1);
+}
+
+/* Form controls */
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: var(--app-space-1);
+  font: 400 0.75rem var(--app-font-mono);
+  color: var(--app-color-muted);
+}
+
+.input,
+.select {
+  width: 100%;
+  min-height: 2.25rem;
+  padding: var(--app-space-1) var(--app-space-3);
+  border: 1px solid var(--app-color-border);
+  border-radius: var(--app-radius-md);
+  background: var(--app-color-surface-2);
+  color: var(--app-color-fg);
+  font: 400 0.8rem var(--app-font-body);
+}
+
+.slider {
+  width: 100%;
+  accent-color: var(--app-color-accent);
+}
+
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--app-space-2);
+  cursor: pointer;
+}
+
+.switch input {
+  appearance: none;
+  position: relative;
+  width: 2.4rem;
+  height: 1.35rem;
+  margin: 0;
+  border: 1px solid var(--app-color-border);
+  border-radius: var(--app-radius-pill);
+  background: var(--app-color-surface-2);
+  cursor: pointer;
+}
+
+.switch input::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: var(--app-color-muted);
+  transition: translate var(--app-duration);
+}
+
+.switch input:checked::before {
+  translate: 1.05rem 0;
+  background: var(--app-color-accent);
+}
+
+/* Badges, meters, logs */
+.badge {
+  display: inline-block;
+  padding: 0 var(--app-space-2);
+  border: 1px solid var(--app-color-border);
+  border-radius: var(--app-radius-pill);
+  font: 400 0.7rem/1.6 var(--app-font-mono);
+  color: var(--app-color-muted);
+}
+
+.meter {
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: var(--app-radius-pill);
+  background: var(--app-color-surface-2);
+}
+
+.meter > span {
+  display: block;
+  height: 100%;
+  background: var(--app-color-accent);
+  transition: width var(--app-duration);
+}
+
+.log {
+  max-height: 12rem;
+  overflow: auto;
+  margin: 0;
+  padding: var(--app-space-3);
+  list-style: none;
+  border-radius: var(--app-radius-md);
+  background: var(--app-color-surface-2);
+  font: 400 0.75rem/1.7 var(--app-font-mono);
+}
+
+/* Toasts */
+#app-toasts {
+  position: fixed;
+  right: var(--app-space-4);
+  bottom: var(--app-space-4);
+  z-index: 50;
+  display: grid;
+  gap: var(--app-space-2);
+  pointer-events: none;
+}
+
+.toast {
+  max-width: 22rem;
+  padding: var(--app-space-3) var(--app-space-4);
+  border: 1px solid var(--app-color-border);
+  border-left: 3px solid var(--app-color-accent);
+  border-radius: var(--app-radius-md);
+  background: var(--app-color-surface);
+  box-shadow: var(--app-shadow-2);
+  font-size: 0.875rem;
+  animation: app-rise var(--app-duration) ease-out;
+}
+
+.toast-success {
+  border-left-color: var(--app-color-ok);
+}
+
+.toast-error {
+  border-left-color: var(--app-color-danger);
+}
+
+/* Dialog */
+.dialog {
+  width: min(28rem, calc(100vw - 2rem));
+  padding: var(--app-space-5);
+  border: 1px solid var(--app-color-border);
+  border-radius: var(--app-radius-lg);
+  background: var(--app-color-surface);
+  color: var(--app-color-fg);
+  box-shadow: var(--app-shadow-2);
+}
+
+.dialog::backdrop {
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.shortcut-list {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--app-space-2) var(--app-space-4);
+}
+
+.shortcut-list dd {
+  margin: 0;
+}
+
+kbd {
+  padding: 0 var(--app-space-2);
+  border: 1px solid var(--app-color-border);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-color-surface-2);
+  font: 400 0.75rem var(--app-font-mono);
+}
+
+/* Shared top bar */
+#app-chrome {
+  min-height: var(--app-topbar-height);
+  border-bottom: 1px solid var(--app-color-border);
+}
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--app-space-2);
+  min-height: var(--app-topbar-height);
+  /* Same column as .app-stage, so controls never sit against the window edge. */
+  width: min(74rem, 100%);
+  margin-inline: auto;
+  padding: var(--app-space-2) var(--app-space-4);
+}
+
+.topbar-nav,
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-2);
+}
+
+.topbar-nav {
+  font: 400 0.8rem var(--app-font-mono);
+}
+
+.topbar-nav a {
+  color: var(--app-color-muted);
+  text-decoration: none;
+}
+
+.topbar-nav a:hover {
+  color: var(--app-color-accent);
+}

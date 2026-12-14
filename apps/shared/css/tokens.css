@@ -1,0 +1,57 @@
+/* The only place design tokens are defined. Palette mirrors the main site's style.css. */
+:root {
+  color-scheme: light;
+
+  --app-color-bg: #eef4ff;
+  --app-color-surface: #f8fbff;
+  --app-color-surface-2: #e3edfb;
+  --app-color-fg: #0b141a;
+  --app-color-muted: #475d70;
+  --app-color-border: rgba(27, 126, 214, 0.25);
+  --app-color-accent: #1567b8;
+  --app-color-on-accent: #ffffff;
+  --app-color-ok: #15803d;
+  --app-color-warn: #a35200;
+  --app-color-danger: #b91c1c;
+
+  --app-space-1: 0.25rem;
+  --app-space-2: 0.5rem;
+  --app-space-3: 0.75rem;
+  --app-space-4: 1rem;
+  --app-space-5: 1.5rem;
+  --app-space-6: 2.5rem;
+
+  --app-radius-sm: 0.25rem;
+  --app-radius-md: 0.5rem;
+  --app-radius-lg: 0.875rem;
+  --app-radius-pill: 999px;
+
+  --app-font-display: 'Bebas Neue', Impact, 'Arial Narrow', system-ui, sans-serif;
+  --app-font-body: 'DM Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --app-font-mono: 'DM Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
+  --app-shadow-1: 0 1px 2px rgba(11, 20, 26, 0.08);
+  --app-shadow-2: 0 10px 30px rgba(11, 20, 26, 0.14);
+
+  --app-duration: 0.25s;
+  --app-topbar-height: 3.5rem;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --app-color-bg: #0a0a0f;
+  --app-color-surface: #121219;
+  --app-color-surface-2: #1b1b25;
+  --app-color-fg: #e8e4d9;
+  --app-color-muted: #a0a0b4;
+  --app-color-border: rgba(200, 255, 71, 0.18);
+  --app-color-accent: #c8ff47;
+  --app-color-on-accent: #0a0a0f;
+  --app-color-ok: #4ade80;
+  --app-color-warn: #fbbf24;
+  --app-color-danger: #f87171;
+
+  --app-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --app-shadow-2: 0 10px 30px rgba(0, 0, 0, 0.55);
+}

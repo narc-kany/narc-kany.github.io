@@ -1,0 +1,180 @@
+/* Catalogue page: hero, toolbar and card grid. Type and palette follow the main site. */
+.home-head {
+  margin-bottom: var(--app-space-5);
+}
+
+.home-back {
+  display: inline-block;
+  margin-bottom: var(--app-space-4);
+  color: var(--app-color-muted);
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.home-back:hover {
+  color: var(--app-color-accent);
+}
+
+.home-head h1 {
+  font-size: clamp(3rem, 9vw, 5rem);
+  line-height: 1;
+}
+
+.home-head p {
+  max-width: 40rem;
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--app-space-2);
+  margin: 0;
+}
+
+.stat {
+  display: flex;
+  align-items: baseline;
+  gap: var(--app-space-2);
+  padding: var(--app-space-1) var(--app-space-3);
+  border: 1px solid var(--app-color-border);
+  border-radius: var(--app-radius-pill);
+}
+
+.stat dd {
+  margin: 0;
+  color: var(--app-color-accent);
+  font: 400 1.25rem/1 var(--app-font-display);
+}
+
+.stat dt {
+  color: var(--app-color-muted);
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.home-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--app-space-3);
+  padding: var(--app-space-4) 0;
+  border-block: 1px solid var(--app-color-border);
+  margin-bottom: var(--app-space-4);
+}
+
+.home-search {
+  flex: 1 1 18rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  font-size: 0.65rem;
+}
+
+#app-count {
+  font-size: 0.75rem;
+}
+
+.app-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+  gap: var(--app-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app-card {
+  padding: 0;
+  transition: border-color var(--app-duration), box-shadow var(--app-duration), translate var(--app-duration);
+}
+
+.app-card:hover,
+.app-card:focus-within {
+  border-color: var(--accent, var(--app-color-accent));
+  box-shadow: var(--app-shadow-2);
+  translate: 0 -3px;
+}
+
+.app-card-link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-space-3);
+  height: 100%;
+  padding: var(--app-space-5);
+  border-radius: inherit;
+  color: inherit;
+  text-decoration: none;
+}
+
+.app-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--app-space-3);
+}
+
+.app-card-icon {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid color-mix(in srgb, var(--accent, var(--app-color-accent)) 45%, transparent);
+  border-radius: var(--app-radius-md);
+  background: color-mix(in srgb, var(--accent, var(--app-color-accent)) 14%, transparent);
+  color: var(--accent, var(--app-color-accent));
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.app-card-category {
+  padding: 0.1rem var(--app-space-2);
+  border: 1px solid var(--app-color-border);
+  border-radius: var(--app-radius-pill);
+  color: var(--app-color-muted);
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.app-card-title,
+.app-card-summary {
+  margin: 0;
+}
+
+.app-card-title {
+  font-size: 1.75rem;
+}
+
+.app-card-summary {
+  color: var(--app-color-muted);
+  font-size: 0.8rem;
+}
+
+.app-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--app-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Pinned to the bottom so footers line up across a row. */
+.app-card-foot {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: auto;
+  padding-top: var(--app-space-3);
+  border-top: 1px solid var(--app-color-border);
+  color: var(--app-color-muted);
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.app-card:hover .app-card-launch,
+.app-card:focus-within .app-card-launch {
+  color: var(--app-color-accent);
+}

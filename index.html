@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Sivanesh S | Portfolio</title>
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="macos-launcher.css" />
+  <link rel="stylesheet" href="projects-shelf.css" />
+  <link rel="icon" href="data:," />
 </head>
 <body>
 
@@ -12,6 +15,12 @@
 
 <nav id="top-nav">
     <div class="nav-brand">
+      <button type="button" id="macos-launch" aria-label="Launch macOS Simulator" title="Launch macOS Simulator">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2.5" y="4" width="19" height="13" rx="2" />
+          <path d="M7 8.5l2.5 2L7 12.5M12.5 13h4M9 21h6M12 17v4" />
+        </svg>
+      </button>
       <span class="brand-name">SIVANESH</span>
       <div class="anim-container">
         <ul class="anim-list">
@@ -28,6 +37,7 @@
       <li><a href="#experience">Experience</a></li>
       <li><a href="#projects">Projects</a></li>
       <li><a href="#publications">Publications</a></li>
+      <li><a href="apps/index.html">Apps</a></li>
       <li><a href="#contact">Contact</a></li>
     </ul>
   </nav>
@@ -197,20 +207,41 @@
       </div>
     </section>
 
-    <section id="projects">
-      <div class="projects-header">
-        <div class="tag" style="text-align: center;">03 — Key Builds</div>
-        <h2 style="text-align: center;">PROJECTS</h2>
+    <section id="projects" class="bs-section" aria-labelledby="bs-heading">
+      <div class="projects-header bs-head">
+        <div class="tag">03 — Key Builds</div>
+        <h2 id="bs-heading">PROJECTS</h2>
       </div>
 
-      <div class="slides-wrapper">
-        <div class="slides" id="project-slides-container">
-          <button id="slide-prev" aria-label="Previous Project">‹</button>
-          <div id="slides-track">
-            </div>
-          <button id="slide-next" aria-label="Next Project">›</button>
-        </div>
+      <div class="bs-measure" aria-hidden="true"></div>
+
+      <div class="bs-tabs" role="group" aria-label="Project categories">
+        <div class="bs-tab-ind" aria-hidden="true"></div>
       </div>
+
+      <div class="bs-shelf-wrap">
+        <div class="bs-shelf" aria-hidden="true">
+          <div class="bs-stage"></div>
+        </div>
+        <button type="button" class="bs-arrow bs-prev" aria-label="Previous project">
+          <svg width="18" height="10" viewBox="0 0 18 10" fill="none" aria-hidden="true"><path d="M5 1L1 5L5 9M1 5H17" stroke="currentColor" stroke-width="1.2" stroke-linecap="square" /></svg>
+        </button>
+        <button type="button" class="bs-arrow bs-next" aria-label="Next project">
+          <svg width="18" height="10" viewBox="0 0 18 10" fill="none" aria-hidden="true"><path d="M13 1L17 5L13 9M17 5H1" stroke="currentColor" stroke-width="1.2" stroke-linecap="square" /></svg>
+        </button>
+      </div>
+
+      <div class="bs-caption" aria-live="polite">
+        <div class="bs-cap-line bs-cap-title"></div>
+        <div class="bs-cap-line bs-cap-sub bs-lbl"></div>
+        <div class="bs-cap-line bs-cap-year bs-lbl"></div>
+        <button type="button" class="bs-open bs-lbl">
+          <svg width="8" height="9" viewBox="0 0 8 9" aria-hidden="true"><polygon points="0,0.5 8,4.5 0,8.5" fill="currentColor" /></svg>
+          <span>Open</span>
+        </button>
+      </div>
+
+      <div class="bs-grain" aria-hidden="true"></div>
     </section>
 
     <section id="publications">
@@ -299,6 +330,9 @@
             </svg>
           </a>
 
+          <!-- Apps (the top nav is hidden on phones) -->
+          <a class="cta" href="apps/index.html">Apps</a>
+
           <!-- Back to Top Button -->
           <a class="cta" href="#home">
             Back to Top
@@ -312,6 +346,66 @@
     </section>    
   </div>
 
+  <!-- Project detail sheet (opened from the Projects shelf) -->
+  <div class="bs-detail" role="dialog" aria-modal="true" aria-labelledby="bs-detail-title" aria-hidden="true" data-state="closed">
+    <button type="button" class="bs-close bs-lbl">Close</button>
+    <div class="bs-detail-info">
+      <div class="bs-d-mask"><div class="bs-d-rise bs-d-sub bs-lbl"></div></div>
+      <div class="bs-d-mask"><h3 id="bs-detail-title" class="bs-d-rise bs-d-title"></h3></div>
+      <div class="bs-d-mask"><div class="bs-d-rise bs-d-meta bs-lbl"></div></div>
+      <div class="bs-d-mask"><p class="bs-d-rise bs-d-synopsis"></p></div>
+      <div class="bs-d-mask"><p class="bs-d-rise bs-d-credit"></p></div>
+      <div class="bs-d-mask"><div class="bs-d-rise bs-d-links"></div></div>
+    </div>
+    <div class="bs-detail-poster">
+      <svg class="bs-poster-svg" viewBox="0 0 375 675" aria-hidden="true">
+        <defs>
+          <clipPath id="bs-poster-clip"><rect x="0" y="0" width="375" height="675" rx="2" /></clipPath>
+          <linearGradient id="bs-poster-bg" x1="0" y1="0" x2="0.4" y2="1">
+            <stop offset="0" class="bs-poster-bg-a" />
+            <stop offset="1" class="bs-poster-bg-b" />
+          </linearGradient>
+          <radialGradient id="bs-poster-light" cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0" class="bs-poster-glow" stop-opacity="0.22" />
+            <stop offset="1" class="bs-poster-glow" stop-opacity="0" />
+          </radialGradient>
+          <filter id="bs-ink-filter" x="-40%" y="-40%" width="180%" height="180%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.013" numOctaves="3" seed="7" result="noise" />
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="95" xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+          <mask id="bs-ink-mask" maskUnits="userSpaceOnUse" x="-150" y="-150" width="675" height="975">
+            <g filter="url(#bs-ink-filter)">
+              <circle class="bs-blob" cx="118" cy="248" r="0" fill="#fff" />
+              <circle class="bs-blob" cx="268" cy="450" r="0" fill="#fff" />
+              <circle class="bs-blob" cx="196" cy="90" r="0" fill="#fff" />
+              <circle class="bs-blob" cx="72" cy="570" r="0" fill="#fff" />
+              <circle class="bs-blob" cx="315" cy="188" r="0" fill="#fff" />
+              <circle class="bs-blob" cx="206" cy="645" r="0" fill="#fff" />
+              <circle class="bs-blob" cx="182" cy="352" r="0" fill="#fff" />
+            </g>
+          </mask>
+        </defs>
+        <g mask="url(#bs-ink-mask)">
+          <g clip-path="url(#bs-poster-clip)">
+            <rect width="375" height="675" fill="url(#bs-poster-bg)" />
+            <ellipse cx="187" cy="360" rx="240" ry="240" fill="url(#bs-poster-light)" />
+            <text id="bs-poster-num" class="bs-poster-num" x="28" y="92" font-size="78"></text>
+            <line class="bs-poster-rule" x1="28" y1="612" x2="347" y2="612" stroke-width="1" />
+            <image id="bs-poster-img" x="36" y="140" width="303" height="440" preserveAspectRatio="xMidYMid meet" />
+          </g>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <div class="bs-cursor" aria-hidden="true">
+    <div class="bs-cursor-ring"></div>
+    <div class="bs-cursor-dot"></div>
+    <div class="bs-cursor-label">OPEN</div>
+  </div>
+
   <script src="script.js"></script>
+  <script src="macos-launcher.js"></script>
+  <script src="projects-shelf.js"></script>
 </body>
 </html>

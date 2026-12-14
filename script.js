@@ -407,18 +407,37 @@ const applyTheme = (theme) => {
   updateBg(theme);
 };
 
-applyTheme(getSystemTheme());
+// Shared with /apps/: a saved choice wins, otherwise follow the system.
+const THEME_KEY = "apps-portfolio-theme";
+const getSavedTheme = () => {
+  try {
+    const value = localStorage.getItem(THEME_KEY);
+    return value === "dark" || value === "light" ? value : null;
+  } catch (e) {
+    return null;
+  }
+};
+const syncTheme = () => applyTheme(getSavedTheme() || getSystemTheme());
 
-mq.addEventListener("change", (e) => {
-  applyTheme(e.matches ? "dark" : "light");
-});
+syncTheme();
+
+mq.addEventListener("change", syncTheme);
+// Picks up changes made in another tab, or before returning with the Back button.
+window.addEventListener("storage", syncTheme);
+window.addEventListener("pageshow", syncTheme);
 
 const themeToggle = document.getElementById("theme-toggle");
 if (themeToggle) {
   themeToggle.addEventListener("click", () => {
     const current =
       document.documentElement.getAttribute("data-theme") || getSystemTheme();
-    applyTheme(current === "dark" ? "light" : "dark");
+    const next = current === "dark" ? "light" : "dark";
+    try {
+      localStorage.setItem(THEME_KEY, next);
+    } catch (e) {
+      // Not saved; the choice still applies to this page.
+    }
+    applyTheme(next);
   });
 }
 
@@ -686,128 +705,6 @@ const frame = (now) => {
 };
 
 requestAnimationFrame(frame);
-
-/* =========================================
-   3D SLIDER LOGIC (Vanilla JS Port)
-   ========================================= */
-const projectsData = [
-  {
-    title: "Bhogar",
-    subtitle: "Bhogar - Quantum AI",
-    description: "A hybrid classical-quantum pipeline for intelligent drug discovery, designed to identify novel therapeutic candidates for complex neurological disorders like Alzheimer's.",
-    image: "./assets/projects/Bhogar.png",
-    link: "https://github.com/narc-kany/Bhogar"
-  },
-  {
-    title: "PAS-FDR",
-    subtitle: "PAS-FDR - Sustainable AI",
-    description: "Sustainability Architect is a multi-agent, AI-powered framework designed to support sustainable financial data reuse infrastructure.",
-    image: "./assets/projects/PAS-FDR.png",
-    link: "https://github.com/narc-kany/Pluriformic-Architecture-for-Sustainable-Financial-Data-Reuse-PAS-FDR-"
-  },
-  {
-    title: "Marketing System",
-    subtitle: "AdTech Agents",
-    description: "Multi-agent AI system designed to automate marketing campaign creation using Google ADK and language models like Gemini-2.0.",
-    image: "./assets/projects/Multi-Agent-Marketing.png",
-    link: "https://github.com/narc-kany/Multi-Agent-Marketing-Workflow-using-Google-ADK-Gemini-and-MCP-Tools"
-  },
-  {
-    title: "SAHADEV",
-    subtitle: "SAHADEV - Vedic Astrology",
-    description: "Detects basic yogas & provides Vimshottari dasa placeholders (integrates with pyjhora or VedicAstro if installed).",
-    image: "./assets/projects/SAHADEV.png",
-    link: "https://github.com/narc-kany/Sahadev"
-  },
-  {
-    title: "MDM",
-    subtitle: "MDM - Generative AI",
-    description: "Matryoshka Diffusion Models: A unified, nested diffusion framework that handles multiple resolutions within a single model for high-fidelity image generation.",
-    image: "./assets/projects/Matryoshka.png",
-    link: "https://github.com/narc-kany/Matryoshka-Diffusion-Models"
-  }
-];
-
-const track = document.getElementById("slides-track");
-const prevBtn = document.getElementById("slide-prev");
-const nextBtn = document.getElementById("slide-next");
-
-let currentSlideIndex = 0;
-const totalUniqueSlides = projectsData.length;
-
-// Duplicate the array to create the infinite looping effect (just like the React code)
-const renderList = [...projectsData, ...projectsData, ...projectsData];
-
-// Generate HTML
-track.innerHTML = renderList.map((project, i) => `
-  <div class="slide" id="slide-${i}">
-    <div class="slideBackground" style="background-image: url('${project.image}')"></div>
-    <a href="${project.link}" target="_blank" class="slideContent" style="background-image: url('${project.image}')">
-      <div class="slideContentInner">
-        <h2 class="slideTitle">${project.title}</h2>
-        <h3 class="slideSubtitle">${project.subtitle}</h3>
-        <p class="slideDescription">${project.description}</p>
-      </div>
-    </a>
-  </div>
-`).join('');
-
-const slideElements = document.querySelectorAll('.slide');
-
-// Update positions and states
-function updateSlides() {
-  slideElements.forEach((el, i) => {
-    // Math exactly matching your provided React logic
-    let offset = totalUniqueSlides + (currentSlideIndex - i);
-    let dir = offset === 0 ? 0 : offset > 0 ? 1 : -1;
-    let isActive = offset === 0;
-
-    el.style.setProperty('--offset', offset);
-    el.style.setProperty('--dir', dir);
-    
-    if (isActive) {
-      el.setAttribute('data-active', 'true');
-      attachTilt(el.querySelector('.slideContent'));
-    } else {
-      el.setAttribute('data-active', 'false');
-      detachTilt(el.querySelector('.slideContent'));
-    }
-  });
-}
-
-// Tilt effect logic
-function handleMouseMove(e) {
-  const el = e.currentTarget;
-  const rect = el.getBoundingClientRect();
-  const px = (e.clientX - rect.left) / rect.width;
-  const py = (e.clientY - rect.top) / rect.height;
-  el.style.setProperty("--px", px);
-  el.style.setProperty("--py", py);
-}
-
-function attachTilt(el) {
-  el.addEventListener('mousemove', handleMouseMove);
-}
-
-function detachTilt(el) {
-  el.removeEventListener('mousemove', handleMouseMove);
-  el.style.removeProperty('--px');
-  el.style.removeProperty('--py');
-}
-
-// Button Listeners
-nextBtn.addEventListener('click', () => {
-  currentSlideIndex = (currentSlideIndex + 1) % totalUniqueSlides;
-  updateSlides();
-});
-
-prevBtn.addEventListener('click', () => {
-  currentSlideIndex = currentSlideIndex === 0 ? totalUniqueSlides - 1 : currentSlideIndex - 1;
-  updateSlides();
-});
-
-// Initialize
-updateSlides();
 
 /* =========================================
    ACCORDION LOGIC (EDU, EXP & PUB)

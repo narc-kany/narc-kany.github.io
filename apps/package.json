@@ -1,0 +1,14 @@
+{
+  "name": "apps-platform",
+  "version": "1.0.0",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "build:check": "node tools/build.mjs --check",
+    "test:unit": "node tools/test-unit.mjs",
+    "test:e2e": "node tests/e2e/run.mjs",
+    "test": "npm run build:check && npm run test:unit && npm run test:e2e",
+    "serve": "node tools/serve.mjs"
+  }
+}

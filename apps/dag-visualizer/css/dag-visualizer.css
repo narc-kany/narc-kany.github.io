@@ -1,0 +1,99 @@
+.dag-gap {
+  margin-top: var(--app-space-3);
+}
+
+.dag-inline {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--app-space-2);
+}
+
+.dag-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--app-space-2);
+}
+
+.dag-status {
+  font-family: var(--app-font-mono);
+  font-size: 0.85rem;
+}
+
+.dag-status.is-error {
+  color: var(--app-color-danger);
+}
+
+.dag-canvas {
+  overflow: auto;
+  padding: var(--app-space-3) 0;
+}
+
+.dag-canvas svg {
+  display: block;
+  max-width: max(100%, 34rem);
+  height: auto;
+  margin: 0 auto;
+}
+
+.dag-node rect {
+  fill: var(--app-color-surface-2);
+  stroke: var(--app-color-border);
+  stroke-width: 1.5;
+  transition: fill var(--app-duration), stroke var(--app-duration);
+}
+
+.dag-node text {
+  fill: var(--app-color-fg);
+  font: 400 12px var(--app-font-mono);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.dag-node.is-ready rect {
+  stroke: var(--app-color-accent);
+  stroke-dasharray: 4 3;
+}
+
+.dag-node.is-running rect {
+  fill: var(--app-color-accent);
+  stroke: var(--app-color-accent);
+}
+
+.dag-node.is-running text {
+  fill: var(--app-color-on-accent);
+}
+
+.dag-node.is-done rect {
+  stroke: var(--app-color-ok);
+  stroke-width: 3;
+}
+
+.dag-node.is-blocked rect {
+  stroke: var(--app-color-danger);
+}
+
+.dag-edge {
+  fill: none;
+  stroke: var(--app-color-muted);
+  stroke-width: 1.5;
+}
+
+.dag-arrow {
+  fill: var(--app-color-muted);
+}
+
+.dag-edge.is-cycle {
+  stroke: var(--app-color-danger);
+  stroke-width: 2.5;
+  stroke-dasharray: 6 4;
+}
+
+.dag-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--app-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
