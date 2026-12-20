@@ -1,5 +1,6 @@
 // The desktop simulator: launcher on the main site, lazy loading, its apps and both exits.
 import assert from 'node:assert';
+import charmPicker from './charm-picker.mjs';
 
 const complete = 'document.readyState === "complete"';
 const frame = '#macos-frame';
@@ -43,23 +44,25 @@ export default async function macos({ test, base, shot }) {
 
   await test('nothing loads until the button is pressed, and close restores the page', async (page) => {
     await page.goto(site, complete);
-    assert.deepStrictEqual(page.urls.filter((u) => u.includes('/macos/')), []);
+    // The main page shows the same profile photo, from the simulator's own file.
+    assert.deepStrictEqual(page.urls.filter((u) => u.includes('/macos/') && !u.endsWith('/macos/avatar.webp')), []);
     assert.strictEqual(await page.count(frame), 0);
     assert.strictEqual(
       await page.eval('const b = document.getElementById("macos-launch"); b.getAttribute("aria-label") + "|" + b.title'),
-      'Launch macOS Simulator|Launch macOS Simulator'
+      'Open macOS Desktop|Open macOS Desktop'
     );
-    await page.eval('window.scrollTo({ top: 400, behavior: "instant" })');
-    const before = await page.eval('JSON.stringify([scrollY, document.documentElement.style.overflow, document.documentElement.dataset.theme, document.body.childElementCount])');
+    await page.eval('window.SolarPortfolio.goTo("experience")');
+    await page.waitFor('document.getElementById("spaceViewport").dataset.planet === "2"', 15000);
+    const before = await page.eval('JSON.stringify([document.getElementById("spaceViewport").dataset.planet, document.documentElement.style.overflow, document.body.childElementCount])');
     await page.click('#macos-launch');
     await appear(page, 'button');
     assert.ok(page.urls.some((u) => u.endsWith('/macos/index.html')));
     assert.strictEqual(await page.eval('document.documentElement.style.overflow'), 'hidden');
     await page.click('#macos-close');
     await page.waitFor(gone);
-    assert.strictEqual(await page.eval('JSON.stringify([scrollY, document.documentElement.style.overflow, document.documentElement.dataset.theme, document.body.childElementCount])'), before);
+    assert.strictEqual(await page.eval('JSON.stringify([document.getElementById("spaceViewport").dataset.planet, document.documentElement.style.overflow, document.body.childElementCount])'), before);
     assert.strictEqual(await page.eval('document.activeElement.id'), 'macos-launch');
-    assert.strictEqual(await page.count('[inert]'), 0);
+    assert.strictEqual(await page.count('body > [inert]'), 0);
     ownErrorsOnly(page);
   });
 
@@ -123,22 +126,22 @@ export default async function macos({ test, base, shot }) {
     ownErrorsOnly(page);
   });
 
-  await test('the launcher fits beside the brand at every width', async (page) => {
+  await test('the launcher sits at the right of the header at every width', async (page) => {
     for (const width of [360, 600, 800, 960, 1024, 1100, 1280]) {
       await page.viewport(width, 800);
       await page.goto(site, complete);
       const box = await page.eval('JSON.stringify(document.getElementById("macos-launch").getBoundingClientRect())').then(JSON.parse);
-      assert.ok(box.width >= 24 && box.left >= 0 && box.right <= width, 'visible at ' + width);
+      assert.ok(box.width === 48 && box.left > width - 110 && box.right <= width - 8, 'at the right edge at ' + width);
       const overlaps = await page.eval(`(() => {
         const a = document.getElementById("macos-launch").getBoundingClientRect();
-        return ['#hud', '.nav-links', '.brand-name'].filter((s) => {
+        return ['.nav-brand', '.card-item.is-front .ux-parent'].filter((s) => {
           const b = document.querySelector(s).getBoundingClientRect();
           return b.width && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
         });
       })()`);
       assert.deepStrictEqual(overlaps, [], 'overlaps at ' + width);
       // The rotating role text beside the name must have room (hidden on phones is fine).
-      const role = await page.eval('(() => { const a = document.querySelector(".anim-container"); return a.offsetParent === null || a.clientWidth >= a.scrollWidth - 1; })()');
+      const role = await page.eval('(() => { const a = document.querySelector(".anim-container"); return a.offsetParent === null || a.getBoundingClientRect().right >= a.querySelector(".is-on").getBoundingClientRect().right; })()');
       assert.ok(role, 'role text clipped at ' + width);
       await shot('site-' + width, page);
     }
@@ -177,8 +180,8 @@ export default async function macos({ test, base, shot }) {
     await page.waitFor(`${doc}.querySelector("#dhristi-charm")?.complete && ${doc}.querySelector("#dhristi-charm").naturalWidth > 0`, 15000);
     await page.waitFor(`${doc}.querySelector("#dhristi-layer").dataset.loop === "idle"`, 15000);
     const t = await toggleBox(page);
-    const toggle = await page.eval(`(() => { const b = ${doc}.querySelector("#dhristi-toggle"); return [b.getAttribute("aria-label"), b.getAttribute("aria-pressed")]; })()`);
-    assert.deepStrictEqual(toggle, ['Toggle Dhristi Bommai charm', 'true']);
+    const toggle = await page.eval(`(() => { const b = ${doc}.querySelector("#dhristi-toggle"); return [b.getAttribute("aria-label"), b.getAttribute("aria-expanded")]; })()`);
+    assert.deepStrictEqual(toggle, ['Choose a hanging charm', 'false']);
     const anchor = await page.eval(`(() => { const f = document.querySelector("${frame}").getBoundingClientRect(); const [x, y] = ${doc}.querySelector("#dhristi-layer").dataset.anchor.split(",").map(Number); const bar = ${doc}.querySelector("[data-menubar]").getBoundingClientRect(); return { x: x + f.left, y: y + f.top, bar: bar.bottom + f.top }; })()`);
     assert.ok(Math.abs(anchor.x - t.x) < 1.5, `thread under the icon (${anchor.x} vs ${t.x})`);
     assert.ok(Math.abs(anchor.y - anchor.bar) < 1.5, `thread starts at the menu bar edge (${anchor.y} vs ${anchor.bar})`);
@@ -219,14 +222,13 @@ export default async function macos({ test, base, shot }) {
     await page.waitFor(`${doc}.querySelector("#dhristi-layer").dataset.loop === "idle"`, 20000);
     assert.ok(Math.abs((await charmBox(page)).x - rest.x) < 2, 'settles at rest');
 
-    // The icon hides and restores it, and the choice is remembered.
+    // The picker hides and restores it, and the choice is remembered.
     await click(page, '#dhristi-toggle');
+    await click(page, '#charm-visibility');
     await page.waitFor(`!${doc}.querySelector("#dhristi-layer")`);
-    assert.strictEqual(await page.eval(`${doc}.querySelector("#dhristi-toggle").getAttribute("aria-pressed")`), 'false');
     assert.strictEqual(await page.eval(`document.querySelector("${frame}").contentWindow.localStorage.getItem("os_dhristi_visible")`), 'false');
-    await click(page, '#dhristi-toggle');
+    await click(page, '#charm-visibility');
     await page.waitFor(has('#dhristi-charm'));
-    assert.strictEqual(await page.eval(`${doc}.querySelector("#dhristi-toggle").getAttribute("aria-pressed")`), 'true');
     assert.notStrictEqual(await loop(page), 'idle', 'turning it on gives a small sway');
 
     // Exit with the close button: the frame and everything running in it is torn down.
@@ -262,6 +264,8 @@ export default async function macos({ test, base, shot }) {
     }
     ownErrorsOnly(page);
   });
+  await charmPicker({ test, site, shot, complete, frame, doc, has, click, unlock, geo, hitAt, wait, ownErrorsOnly });
+
   // ---- Portfolio apps -------------------------------------------------------------------
   // Base64 so this file does not contain the names it guards against.
   const BANNED = ['am90aGliYXN1', 'c21hcnQgYXVkaXQ=', 'aGFydXI='].map((b) => Buffer.from(b, 'base64').toString());
@@ -332,6 +336,9 @@ export default async function macos({ test, base, shot }) {
     const links = await all(page, '[data-topic="connect"] a', '[e.getAttribute("href"), e.target, e.rel]');
     assert.ok(links.some(([h]) => h === 'mailto:sivanesh.developer69@gmail.com'), 'email link');
     assert.ok(links.every(([, t, r]) => t === '_blank' && r === 'noopener noreferrer'), 'links open in a new tab safely');
+    // The reply slides in; press only once the button has stopped moving.
+    await page.waitFor(`(() => { const top = Math.round(${doc}.querySelector('[data-topic="connect"] [data-action="notes"]').getBoundingClientRect().top);
+      const w = window.__still ||= { top: null, since: 0 }; if (w.top !== top) { w.top = top; w.since = Date.now(); } return Date.now() - w.since > 300; })()`, 5000);
     await click(page, '[data-topic="connect"] [data-action="notes"]');
     await appear(page, '[data-note-body="contact"]');
 
@@ -354,7 +361,7 @@ export default async function macos({ test, base, shot }) {
     await appear(page, '[data-finder-path="/portfolio/projects"]');
     await click(page, '[data-finder-path="/portfolio/projects"]');
     await appear(page, '[data-portfolio-cards]');
-    assert.deepStrictEqual(await all(page, '[data-finder-item]', 'e.dataset.finderItem'), ['Bhogar', 'PAS-FDR', 'Marketing System', 'SAHADEV', 'MDM']);
+    assert.deepStrictEqual(await all(page, '[data-finder-item]', 'e.dataset.finderItem'), ['PDF Extractor Pro', 'DAG Orchestrator Skill', 'Enterprise Payroll Process Automation', 'Dharma: AI-Powered Legal GraphRAG', 'Bhogar', 'PAS-FDR', 'Marketing System', 'SAHADEV', 'MDM']);
     await page.waitFor(`[...${doc}.querySelectorAll("[data-portfolio-cards] img")].every((i) => i.complete && i.naturalWidth > 0)`, 15000);
     assert.match(await textOf(page, '[data-finder-item="Bhogar"]'), /PennyLane/);
     await shot('macos-finder-projects', page);
@@ -386,7 +393,7 @@ export default async function macos({ test, base, shot }) {
     await appear(page, '[data-help]');
     await send(page, '[data-terminal-input]', 'projects');
     await appear(page, '[data-projects]');
-    for (const id of ['bhogar', 'pas-fdr', 'marketing-system', 'sahadev', 'mdm']) assert.ok((await textOf(page, '[data-projects]')).includes(id));
+    for (const id of ['pdf-extractor-pro', 'dag-orchestrator-skill', 'payroll-automation', 'dharma', 'bhogar', 'pas-fdr', 'marketing-system', 'sahadev', 'mdm']) assert.ok((await textOf(page, '[data-projects]')).includes(id));
     await send(page, '[data-terminal-input]', 'ls');
     await appear(page, '[data-ls]');
     assert.deepStrictEqual(await all(page, '[data-ls] span'), ['about.md', 'experience.md', 'education.md', 'skills.md', 'contact.md', 'resume.pdf', 'projects/', 'apps/']);
@@ -478,7 +485,7 @@ export default async function macos({ test, base, shot }) {
     assert.strictEqual(await page.eval(has('.window-drag-handle')), false, 'a single click opens nothing');
     await dblclick(page, '[data-desktop-icon="projects"]');
     await appear(page, '[data-portfolio-cards]');
-    assert.deepStrictEqual(await all(page, '[data-finder-item]', 'e.dataset.finderItem'), ['Bhogar', 'PAS-FDR', 'Marketing System', 'SAHADEV', 'MDM']);
+    assert.deepStrictEqual(await all(page, '[data-finder-item]', 'e.dataset.finderItem'), ['PDF Extractor Pro', 'DAG Orchestrator Skill', 'Enterprise Payroll Process Automation', 'Dharma: AI-Powered Legal GraphRAG', 'Bhogar', 'PAS-FDR', 'Marketing System', 'SAHADEV', 'MDM']);
     await page.eval(`[...${doc}.querySelectorAll(".traffic-light-btn")][0].click()`);
     await page.waitFor(`!${has('[data-portfolio-cards]')}`, 5000);
 
@@ -625,7 +632,7 @@ export default async function macos({ test, base, shot }) {
     const marker = {
       Launchpad: '[data-launch-playground="dag-visualizer"]', Mail: '[data-mail-item="welcome"]', Contacts: '[data-contact-person="inderpreet-singh-arora"]',
       Podcasts: '[data-studio]', TV: '[data-channels]', 'App Store': '[data-store-app="attention-sandbox"]', Pages: '[data-article="thirukkural"]',
-      Numbers: '[data-stat="apps"]', Keynote: '[data-slide="sentinel"]',
+      Numbers: '[data-stat="apps"]', Blogs: '[data-blog]', Keynote: '[data-slide="sentinel"]',
     };
     for (const [label, sel] of Object.entries(marker)) {
       await click(page, `img[alt="${label}"]`);
@@ -657,6 +664,136 @@ export default async function macos({ test, base, shot }) {
     assert.deepStrictEqual(broken, [], 'no broken Photos images');
     assert.ok(!page.errors.some((e) => /Wallpaper\//.test(e)), 'no failed Photos image requests');
     await shot('macos-photos', page);
+    ownErrorsOnly(page);
+  });
+
+  await test('Photos: the two own photos follow the wallpapers, open uncropped, and the arrows and Escape work', async (page) => {
+    const OWN = ['Wallpaper/temple-editorial.webp', 'Wallpaper/studio-portrait.webp'];
+    for (const [width, height] of [[1280, 800], [390, 844]]) {
+      await boot(page);
+      await page.viewport(width, height);
+      await page.eval('new Promise((r) => setTimeout(r, 300))');
+      await page.eval(`${doc}.querySelector('img[alt="Photos"]').click()`);
+      const tiles = 'main img[src*="Wallpaper/thumbs/"]';
+      await page.waitFor(`${doc}.querySelectorAll('${tiles}').length === 28`, 15000);
+      const grid = await all(page, tiles, '[e.getAttribute("src"), e.loading, getComputedStyle(e).objectFit]');
+      assert.deepStrictEqual(grid.slice(-2).map((t) => t[0]), OWN.map((p) => p.replace('/', '/thumbs/')));
+      assert.ok(grid.every(([, lazy, fit]) => lazy === 'lazy' && fit === 'cover'));
+      assert.strictEqual(await textOf(page, '[data-photo-count]'), '28 items');
+      await page.eval(`[...${doc}.querySelectorAll('${tiles}')].at(-1).scrollIntoView()`);
+      await page.waitFor(`[...${doc}.querySelectorAll('${tiles}')].slice(-2).every((i) => i.complete && i.naturalWidth === 480)`, 15000);
+      await page.eval('new Promise((r) => setTimeout(r, 500))');
+      await shot(`macos-photos-own-${width}`, page);
+
+      // The opened photo: its own shape, whole, inside the window.
+      const big = 'img.object-contain';
+      const opened = async (src) => {
+        await page.waitFor(`(() => { const i = ${doc}.querySelectorAll('${big}'); return i.length === 1 && i[0].getAttribute("src") === "${src}" && i[0].complete; })()`, 15000);
+        await page.eval('new Promise((r) => setTimeout(r, 700))');
+        const v = await page.eval(`(() => { const i = ${doc}.querySelector('${big}'), r = i.getBoundingClientRect(), w = i.closest(".react-draggable").getBoundingClientRect();
+          return { off: Math.abs(r.width / r.height - i.naturalWidth / i.naturalHeight), inside: r.left >= w.left && r.right <= w.right && r.top >= w.top && r.bottom <= w.bottom, tall: r.height }; })()`);
+        assert.ok(v.off < 0.02 && v.inside && v.tall > 100, src + JSON.stringify(v));
+      };
+      const first = grid[0][0].replace('thumbs/', '');
+      await page.eval(`[...${doc}.querySelectorAll('${tiles}')].at(-2).click()`);
+      await opened(OWN[0]);
+      await page.press('ArrowRight');
+      await opened(OWN[1]);
+      await shot(`macos-photo-open-${width}`, page);
+      await page.press('ArrowRight');
+      await opened(first);
+      await page.press('ArrowLeft');
+      await opened(OWN[1]);
+      await click(page, '[aria-label="Previous photo"]');
+      await opened(OWN[0]);
+      await click(page, '[aria-label="Next photo"]');
+      await opened(OWN[1]);
+      await page.press('Escape');
+      await page.waitFor(`!${has(big)}`, 5000);
+      await page.eval(`[...${doc}.querySelectorAll('${tiles}')].at(-1).click()`);
+      await opened(OWN[1]);
+      await click(page, '[aria-label="Close photo"]');
+      await page.waitFor(`!${has(big)}`, 5000);
+    }
+    assert.strictEqual(await page.eval('document.getElementById("spaceViewport").dataset.planet'), '0');
+    assert.ok(!page.errors.some((e) => /Wallpaper\//.test(e)));
+    ownErrorsOnly(page);
+  });
+
+  await test('Blogs: the same list as the shelf, searched, filtered, read and opened, in both themes, without moving the planets', async (page) => {
+    await boot(page);
+    const planet = 'document.getElementById("spaceViewport").dataset.planet';
+    const ids = () => all(page, '[data-blog]', 'e.dataset.blog');
+    const type = (text) => page.eval(`(() => { const w = document.querySelector("${frame}").contentWindow, i = w.document.querySelector("[data-blogs-search]"); Object.getOwnPropertyDescriptor(w.HTMLInputElement.prototype, "value").set.call(i, ${JSON.stringify(text)}); i.dispatchEvent(new w.Event("input", { bubbles: true })); })()`);
+    await click(page, 'img[alt="Blogs"]');
+    await appear(page, '[data-blog]');
+    const data = await page.eval('[...window.BLOGS_DATA].sort((a, b) => b.date.localeCompare(a.date)).map(({ id, title, url, publication, tag, description }) => ({ id, title, url, publication, tag, description }))');
+    assert.deepStrictEqual(await ids(), data.map((b) => b.id), 'every article, newest first');
+    assert.deepStrictEqual(await all(page, '[data-blogs-tag]', 'e.textContent'), ['All', ...new Set(data.map((b) => b.tag))]);
+    for (const [i, text] of (await all(page, '[data-blog]', 'e.textContent')).entries()) for (const key of ['title', 'publication', 'tag', 'description']) assert.ok(text.includes(data[i][key]), key);
+
+    await click(page, '[data-blogs-tag="GRAPHRAG"]');
+    assert.deepStrictEqual(await ids(), ['from-chaos-to-context-graphrag']);
+    await type('gold');
+    assert.deepStrictEqual(await ids(), []);
+    assert.ok((await textOf(page, '[data-blogs]')).includes('No matching articles'));
+    await click(page, '[data-blogs-tag="All"]');
+    assert.ok((await ids()).includes('predicting-gold-prices-chennai'));
+
+    // Keys, typing and the wheel stay in here.
+    await click(page, '[data-blogs-search]');
+    for (const key of ['End', '5', 'ArrowDown', 'PageDown']) await page.press(key);
+    await page.wheel(640, 500, 0, 600);
+    await type('');
+    await page.eval('new Promise((r) => setTimeout(r, 500))');
+    assert.strictEqual(await page.eval(planet), '0');
+
+    for (const [id, label] of [['from-kurals-to-conversations', 'Read on Medium ↗'], ['from-monoliths-to-micro-agents', 'Open Article ↗']]) {
+      await page.eval(`${doc}.querySelector('[data-blog="${id}"]').click()`);
+      await appear(page, `[data-blog-article="${id}"]`);
+      const blog = data.find((b) => b.id === id);
+      const article = await textOf(page, '[data-blog-article]');
+      assert.ok(article.includes(blog.title) && article.includes(blog.description));
+      assert.deepStrictEqual(await all(page, '[data-blog-link]', '[e.textContent, e.getAttribute("href"), e.target, e.rel]'), [[label, blog.url, '_blank', 'noopener noreferrer']]);
+      if (label[0] === 'R') await click(page, '[data-blogs-back]');
+      else await page.press('Escape');
+      await page.waitFor(`!${has('[data-blog-article]')} && ${doc}.activeElement.dataset.blog === "${id}"`, 5000);
+    }
+
+    // Window: drag, maximise, minimise, and back from the Dock.
+    const at = () => page.eval(`(() => { const r = ${doc}.querySelector("[data-blogs]").getBoundingClientRect(); return [r.left, r.top, r.width].map(Math.round); })()`);
+    const from = await at();
+    await page.drag([[from[0] + 200, from[1] + 22], [from[0] + 150, from[1] + 40], [from[0] + 120, from[1] + 52], [from[0] + 120, from[1] + 52]], 80); // a hand stops before it lets go
+    await page.waitFor(`Math.abs(${doc}.querySelector("[data-blogs]").getBoundingClientRect().left - ${from[0] - 80}) < 8`, 5000);
+    await click(page, '[data-blogs] [title="Maximize"]');
+    await page.waitFor(`${doc}.querySelector("[data-blogs]").getBoundingClientRect().width > 1270`, 5000);
+    await click(page, '[data-blogs] [title="Restore"]');
+    await page.waitFor(`${doc}.querySelector("[data-blogs]").getBoundingClientRect().width < 900`, 5000);
+    await page.eval('new Promise((r) => setTimeout(r, 200))');
+    await click(page, '[data-blogs] [title="Minimize"]');
+    await page.waitFor(`${doc}.defaultView.getComputedStyle(${doc}.querySelector("[data-blogs]")).visibility === "hidden"`, 5000);
+    await click(page, 'img[alt="Blogs"]');
+    await page.waitFor(`${doc}.defaultView.getComputedStyle(${doc}.querySelector("[data-blogs]")).visibility === "visible"`, 5000);
+    assert.strictEqual(await page.eval(planet), '0');
+
+    // Both themes, readable, while it is open.
+    const colours = () => page.eval(`(() => { const w = document.querySelector("${frame}").contentWindow, s = (q) => w.getComputedStyle(w.document.querySelector(q)).color; return [s(".blogs-title"), s(".blogs-tag")]; })()`);
+    const dark = () => page.eval(`${doc}.documentElement.classList.contains("dark")`);
+    const PALETTE = { true: ['rgb(230, 244, 255)', 'rgb(92, 255, 122)'], false: ['rgb(13, 23, 38)', 'rgb(0, 122, 61)'] };
+    const first = await dark();
+    assert.deepStrictEqual(await colours(), PALETTE[first]);
+    await click(page, 'img[alt="Terminal"]');
+    await appear(page, '[data-terminal-input]');
+    await page.eval('new Promise((r) => setTimeout(r, 400))');
+    await send(page, '[data-terminal-input]', 'theme');
+    await page.waitFor(`${doc}.documentElement.classList.contains("dark") === ${!first}`, 5000);
+    await page.eval('new Promise((r) => setTimeout(r, 600))'); // colours fade over
+    assert.deepStrictEqual(await colours(), PALETTE[!first]);
+
+    await front(page, 'Blogs');
+    await click(page, '[aria-label="Open the 3D bookshelf on the portfolio"]');
+    await page.waitFor(gone);
+    await page.waitFor(`${planet} === "6"`, 15000);
     ownErrorsOnly(page);
   });
 
@@ -756,7 +893,7 @@ export default async function macos({ test, base, shot }) {
       assert.strictEqual(await page.eval(has('#exit-standalone')), false, 'no second exit inside the overlay');
       await page.click('#macos-close');
       await page.waitFor(gone);
-      assert.strictEqual(await page.count('[inert]'), 0);
+      assert.strictEqual(await page.count('body > [inert]'), 0);
     }
 
     // Standalone (/apps/ links straight to it): its own Exit button before unlock, the menu after.

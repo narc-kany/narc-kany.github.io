@@ -6,8 +6,10 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { launch } from './cdp.mjs';
+import blogsHud from './blogs-hud.mjs';
 import macos from './macos.mjs';
 import projects from './projects.mjs';
+import solar from './solar.mjs';
 import { startServer } from '../../tools/serve.mjs';
 
 const appsDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -108,21 +110,29 @@ try {
       await page.waitFor(`document.body.dataset.app === "${live[0].id}"`);
     });
 
-    await test('the main site links here and shares the theme', async (page) => {
+    await test('the main site links here, stays dark, and leaves the saved theme alone', async (page) => {
       const site = new URL('../index.html', base).href;
       const complete = 'document.readyState === "complete"';
-      await page.emulate('dark');
+      await page.emulate('light');
       await page.goto(site, complete);
-      assert.strictEqual(await page.eval(theme), 'dark', 'nothing saved: follow system');
-      assert.strictEqual(await page.count('a[href="apps/index.html"]'), 2);
-      await page.click('#theme-toggle');
-      assert.strictEqual(await page.eval(theme), 'light');
-      await page.click('.nav-links a[href="apps/index.html"]');
+      // First visit of this browser: the next page cannot draw until the planets' shaders are compiled.
+      await page.waitFor('document.getElementById("spaceViewport").dataset.planets === "webgl"', 120000);
+      assert.strictEqual(await page.eval('getComputedStyle(document.documentElement).colorScheme'), 'dark');
+      // The link is in the Contact section.
+      const visit = async () => {
+        await page.eval('window.SolarPortfolio.goTo("contact")');
+        await page.waitFor('document.querySelector(".is-front [aria-label=\'Open Contact\']")', 20000);
+        await page.eval('document.querySelector(".is-front .ux-more-btn").click()');
+        await page.click('#panel-contact a[href="apps/index.html"]');
+      };
+      await visit();
       await page.waitFor('document.documentElement.hasAttribute("data-app-ready")');
-      assert.strictEqual(await page.eval(theme), 'light', 'carried to /apps/');
+      assert.strictEqual(await page.eval(theme), 'light', 'the catalogue still follows the system');
       await page.click('#app-theme');
       await page.goto(site, complete);
-      assert.strictEqual(await page.eval(theme), 'dark', 'carried back');
+      await visit();
+      await page.waitFor('document.documentElement.hasAttribute("data-app-ready")');
+      assert.strictEqual(await page.eval(theme), 'dark', 'the choice survives a visit to the main page');
     });
 
     await test('fits a phone screen without sideways scrolling', async (page) => {
@@ -189,8 +199,12 @@ try {
       await writeFile(path.join(artifacts, name + '.png'), await page.screenshot({ full: false }));
     };
     await macos({ test, base, shot });
+    console.log('solar system');
+    await solar({ test, base, shot });
     console.log('projects shelf');
     await projects({ test, base, shot });
+    console.log('blogs shelf, logo and updates bar');
+    await blogsHud({ test, base, shot });
   }
 
   console.log('file://');

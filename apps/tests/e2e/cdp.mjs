@@ -202,6 +202,10 @@ const KEYS = {
   ArrowUp: { code: 'ArrowUp', windowsVirtualKeyCode: 38 },
   ArrowDown: { code: 'ArrowDown', windowsVirtualKeyCode: 40 },
   Escape: { code: 'Escape', windowsVirtualKeyCode: 27 },
+  PageUp: { code: 'PageUp', windowsVirtualKeyCode: 33 },
+  PageDown: { code: 'PageDown', windowsVirtualKeyCode: 34 },
+  End: { code: 'End', windowsVirtualKeyCode: 35 },
+  Home: { code: 'Home', windowsVirtualKeyCode: 36 },
   Enter: { code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' },
   Tab: { code: 'Tab', windowsVirtualKeyCode: 9 },
   ' ': { code: 'Space', windowsVirtualKeyCode: 32, text: ' ' },
@@ -258,6 +262,10 @@ async function createPage(send, sessions) {
     },
     wheel(x, y, deltaX, deltaY) {
       return call('Input.dispatchMouseEvent', { type: 'mouseWheel', x, y, deltaX, deltaY });
+    },
+    /* Runs before the page's own scripts on every later navigation. */
+    inject(source) {
+      return call('Page.addScriptToEvaluateOnNewDocument', { source });
     },
     viewport(width, height) {
       return call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
@@ -322,6 +330,15 @@ async function createPage(send, sessions) {
       }
       const [x, y] = points[points.length - 1];
       await call('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', buttons: 0, clickCount: 1 });
+    },
+    /* A finger tap; call touch() first. */
+    async tap(x, y) {
+      await call('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+      await sleep(40);
+      await call('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    },
+    touch() {
+      return call('Emulation.setTouchEmulationEnabled', { enabled: true });
     },
     async clickAt(x, y) {
       for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) {

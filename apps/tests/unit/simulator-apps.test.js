@@ -5,6 +5,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
+const { execFileSync } = require('node:child_process');
 const { pathToFileURL } = require('node:url');
 
 const repo = path.join(__dirname, '..', '..', '..');
@@ -43,13 +44,46 @@ test('the simulator lists exactly the live, non-external apps of the /apps/ cata
   for (const a of apps) assert.ok(fs.existsSync(path.join(repo, 'macos', a.url)), a.url);
 });
 
+test('the main page repeats the simulator\'s facts, and nothing has drifted', async () => {
+  execFileSync(process.execPath, [path.join(repo, 'macos-src', 'scripts', 'sync-site.mjs'), '--check'], { stdio: 'pipe' });
+  const p = await import(src('data', 'portfolio.js'));
+  const html = fs.readFileSync(path.join(repo, 'index.html'), 'utf8').replace(/<\/?(?:strong|span)[^>]*>/g, '').replace(/&amp;/g, '&');
+  const panel = (id) => html.split(`id="${id}"`)[1].split('</section>')[0];
+  const has = (id, ...texts) => { for (const t of texts) assert.ok(panel(id).includes(t), `${id}: ${t}`); };
+  has('panel-profile', p.profile.location, p.bio[1], ...p.coreStack);
+  has('panel-education', ...p.education.flatMap((e) => [e.school, e.degree, e.period]), p.capstone.summary, ...p.certifications.map((c) => c.title));
+  has('panel-experience', ...p.experience.flatMap((j) => [j.company, j.role, j.period, j.bullets.at(-1)]), ...p.exlSystems.map((s) => s.summary));
+  has('panel-publications', ...p.publications.flatMap((x) => [x.title, x.venue, x.url]), p.patent.title, p.patent.role);
+  has('panel-contact', p.profile.email, p.profile.github, p.profile.linkedin, p.profile.medium, p.profile.latentSpace, 'apps/index.html');
+});
+
+test('articles have one list: the simulator loads the main page\'s file instead of carrying a copy', () => {
+  assert.match(read('data', 'blogs.js'), /\.\.\/blogs-data\.js/);
+  const built = fs.readdirSync(path.join(repo, 'macos', 'assets')).filter((f) => f.endsWith('.js')).map((f) => fs.readFileSync(path.join(repo, 'macos', 'assets', f), 'utf8')).join('');
+  assert.ok(!built.includes('from-kurals-to-conversations') && built.includes('../blogs-data.js'));
+});
+
+test('Photos keeps the wallpapers in order and adds the own photos after them, each with a thumbnail', async () => {
+  const { PHOTOS, WALLPAPERS, normalizeWallpaperPath } = await import(src('constants', 'wallpapers.js'));
+  assert.strictEqual(WALLPAPERS.length, 26, 'the desktop wallpaper menu is unchanged');
+  assert.deepStrictEqual(PHOTOS.slice(0, 26), WALLPAPERS);
+  assert.deepStrictEqual(PHOTOS.slice(26).map((p) => p.src), ['Wallpaper/temple-editorial.webp', 'Wallpaper/studio-portrait.webp']);
+  for (const photo of PHOTOS) {
+    assert.strictEqual(normalizeWallpaperPath(photo.src), photo.src, 'survives a saved favourite');
+    for (const dir of ['macos-src/public', 'macos']) for (const ref of [photo.src, photo.thumb]) {
+      assert.ok(fs.readdirSync(path.join(repo, dir, path.dirname(ref))).includes(path.basename(ref)), `${dir}/${ref}`);
+    }
+  }
+  for (const photo of PHOTOS.slice(26)) assert.ok(fs.statSync(path.join(repo, 'macos', photo.src)).size < 1.5 * 1024 * 1024);
+});
+
 test('every Dock and Launchpad app is wired: no no-op actions, no Folder placeholder', () => {
   const registry = read('app', 'registry.jsx');
   const dock = read('components', 'Dock.jsx');
   const ids = [...registry.matchAll(/^\s+app\("(\w+)", "[^"]+", \(\) => <Lazy\w+/gm)].map((m) => m[1]);
   assert.deepStrictEqual(ids, [
     'Finder', 'Launchpad', 'Safari', 'Messages', 'Mail', 'Maps', 'Photos', 'FaceTime', 'Phone', 'Calendar',
-    'Contacts', 'Notes', 'Terminal', 'Reminders', 'Music', 'Podcasts', 'TV', 'AppStore', 'Pages', 'Numbers',
+    'Contacts', 'Notes', 'Blogs', 'Terminal', 'Reminders', 'Music', 'Podcasts', 'TV', 'AppStore', 'Pages', 'Numbers',
     'Keynote', 'Settings',
   ]);
   assert.ok(!/action:\s*\(\)\s*=>\s*\{\s*\}/.test(dock + registry + read('app', 'Launchpad.jsx')), 'no empty actions');

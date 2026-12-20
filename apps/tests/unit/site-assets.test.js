@@ -5,6 +5,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 
 const repo = path.join(__dirname, '..', '..', '..');
 
@@ -23,12 +24,15 @@ function existsExactly(from, relative) {
 const isLocal = (ref) => ref && !/^(?:[a-z]+:|\/\/|#|data:)/i.test(ref);
 const missing = (from, refs) => [...new Set(refs)].filter(isLocal).filter((r) => !existsExactly(from, r));
 
-test('the main page and the project shelf only reference files that exist with the same case', () => {
+test('the main page and both shelves only reference files that exist with the same case', () => {
   const html = fs.readFileSync(path.join(repo, 'index.html'), 'utf8');
   const refs = [...html.matchAll(/(?:src|href)="([^"]+)"/g)].map((m) => m[1]);
-  const shelf = fs.readFileSync(path.join(repo, 'projects-shelf.js'), 'utf8');
-  const images = [...shelf.matchAll(/image:\s*'([^']+)'/g)].map((m) => m[1]);
-  assert.strictEqual(images.length, 5, 'five project covers');
+  const context = { window: {} };
+  for (const file of ['projects-data.js', 'blogs-data.js']) vm.runInNewContext(fs.readFileSync(path.join(repo, file), 'utf8'), context);
+  const { PROJECTS_DATA, BLOGS_DATA } = context.window;
+  assert.strictEqual(PROJECTS_DATA.length, 9, 'nine projects');
+  assert.strictEqual(BLOGS_DATA.length, 9, 'nine blogs');
+  const images = [...PROJECTS_DATA, ...BLOGS_DATA].map((item) => item.image);
   assert.deepStrictEqual(missing(repo, [...refs, ...images]), []);
 });
 
