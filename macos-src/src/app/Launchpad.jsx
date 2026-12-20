@@ -9,7 +9,7 @@ import TrafficLights from "../components/TrafficLights";
 
 // Sections reference registry ids; every simulator app appears in at least one.
 const SECTIONS = [
-  { id: "portfolio", title: "Portfolio", ids: ["Notes", "Messages", "Mail", "Phone", "Contacts", "Maps", "Calendar", "Reminders"] },
+  { id: "portfolio", title: "Portfolio", ids: ["Blogs", "Notes", "Messages", "Mail", "Phone", "Contacts", "Maps", "Calendar", "Reminders"] },
   { id: "showcase", title: "Showcase", ids: ["Pages", "Numbers", "Keynote", "TV", "Podcasts", "AppStore"] },
   { id: "system", title: "System", ids: ["Finder", "Safari", "Terminal", "Photos", "Music", "FaceTime", "Settings", "Trash"] },
   { id: "links", title: "Links", ids: ["Github", "linkedin"] },

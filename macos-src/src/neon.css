@@ -1,0 +1,136 @@
+/* Neon glass over the dark appearance, and a daylight version at the end. The charm (#dhristi-layer,
+   #charm-picker) and every image are left alone. Unlayered, so it wins over Tailwind's utilities. */
+:root {
+  --neon-cyan: #00f3ff;
+  --neon-magenta: #ff003c;
+  --neon-violet: #a855f7;
+  --neon-lime: #ccff00;
+  --neon-amber: #ffb800;
+  --neon-glass: rgba(6, 10, 20, 0.72);
+  --neon-line: rgba(0, 243, 255, 0.3);
+}
+
+/* Windows */
+.dark .react-draggable > .motion-smooth.rounded-xl:not(.bg-transparent) {
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  backdrop-filter: blur(22px) saturate(140%);
+  box-shadow: 0 0 0 1px rgba(0, 243, 255, 0.2), 0 18px 44px rgba(0, 0, 0, 0.5) !important;
+}
+
+.dark .react-draggable > .motion-smooth.rounded-xl[data-focused="true"]:not(.bg-transparent) {
+  box-shadow:
+    0 0 0 1px rgba(0, 243, 255, 0.55),
+    0 0 34px rgba(0, 243, 255, 0.22),
+    0 24px 60px rgba(0, 0, 0, 0.6) !important;
+}
+
+.dark .react-draggable :is(
+  .bg-\[\#1E1E1E\], .bg-\[\#1e1e1e\], .bg-\[\#1C1C1E\], .bg-\[\#1c1c1e\],
+  .bg-\[\#121212\], .bg-\[\#1A1A1A\], .bg-\[\#252525\], .bg-\[\#252528\]) {
+  background-color: var(--neon-glass);
+}
+
+.dark .react-draggable :is(.bg-\[\#2A2A2C\], .bg-\[\#2D2D2D\], .bg-\[\#2A2A2A\], .bg-\[\#2c2c2e\]) {
+  background-color: rgba(14, 22, 40, 0.72);
+}
+
+.dark .react-draggable .window-drag-handle { border-color: var(--neon-line); }
+
+/* Menu bar and Dock */
+.dark [data-menubar] {
+  background: rgba(6, 10, 20, 0.6) !important;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 1px 0 var(--neon-line), 0 0 18px rgba(0, 243, 255, 0.12);
+}
+
+.dark .dock-scrollbar {
+  background: rgba(6, 10, 20, 0.5);
+  box-shadow: inset 0 0 0 1px var(--neon-line), 0 0 26px rgba(168, 85, 247, 0.28);
+}
+
+.dark [role="menu"]:not(#charm-picker *) {
+  border-color: var(--neon-line);
+  box-shadow: 0 0 22px rgba(0, 243, 255, 0.16), 0 16px 40px rgba(0, 0, 0, 0.55);
+}
+
+/* Terminal */
+.dark [data-terminal-output] {
+  color: #d9fbff;
+  text-shadow: 0 0 8px rgba(0, 243, 255, 0.22);
+}
+.dark [data-terminal-output] .text-\[\#82aaff\] { color: var(--neon-cyan); }
+.dark [data-terminal-output] .text-\[\#c3e88d\] { color: var(--neon-lime); }
+.dark [data-terminal-output] .text-\[\#ff5370\] { color: #ff4d76; }
+.dark [data-terminal-output] .text-\[\#c792ea\] { color: #c99bff; }
+.dark [data-terminal-input] { caret-color: var(--neon-lime); }
+
+/* Messages */
+.dark .messages-container [data-bubble="me"] {
+  background-color: rgba(0, 92, 190, 0.78);
+  box-shadow: 0 0 0 1px var(--neon-cyan), 0 0 16px rgba(0, 243, 255, 0.28);
+}
+.dark .messages-container [data-bubble]:not([data-bubble="me"]),
+.dark .messages-container [data-typing] {
+  background-color: rgba(38, 24, 66, 0.78);
+  box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.75), 0 0 14px rgba(168, 85, 247, 0.24);
+}
+.dark .messages-container [data-typing] > * {
+  background-color: #d3adff;
+  box-shadow: 0 0 8px var(--neon-violet);
+}
+
+/* Charm button in the menu bar; the charm itself is untouched */
+.dark #dhristi-toggle:hover { box-shadow: 0 0 12px rgba(255, 184, 0, 0.55); }
+
+/* Keyboard focus */
+.dark :is(button, a, [role="button"], [tabindex]):focus-visible:not(#charm-picker *) {
+  outline: 2px solid var(--neon-cyan);
+  outline-offset: 1px;
+  box-shadow: 0 0 12px rgba(0, 243, 255, 0.6);
+}
+
+/* Daylight: frosted white glass with green edges and dark ink */
+:root:not(.dark) {
+  --day-ink: #0d1726;
+  --day-line: rgba(0, 122, 61, 0.35);
+}
+
+:root:not(.dark) .react-draggable > .motion-smooth.rounded-xl:not(.bg-transparent) {
+  box-shadow: 0 0 0 1px rgba(13, 23, 38, 0.16), 0 18px 40px rgba(13, 23, 38, 0.24) !important;
+}
+:root:not(.dark) .react-draggable > .motion-smooth.rounded-xl[data-focused="true"]:not(.bg-transparent) {
+  box-shadow: 0 0 0 1px rgba(0, 122, 61, 0.5), 0 24px 56px rgba(13, 23, 38, 0.34) !important;
+}
+
+/* The menu bar's text is white in both themes, so its glass stays dark. */
+:root:not(.dark) [data-menubar] {
+  background: rgba(13, 23, 38, 0.5) !important;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+/* Terminal: the dark theme's colours, deepened for a white window */
+:root:not(.dark) [data-terminal-output] .text-\[\#82aaff\] { color: #1d56bd; }
+:root:not(.dark) [data-terminal-output] .text-\[\#c3e88d\] { color: #336b00; }
+:root:not(.dark) [data-terminal-output] .text-\[\#ff5370\] { color: #b8143a; }
+:root:not(.dark) [data-terminal-output] .text-\[\#c792ea\] { color: #7430a8; }
+
+:root:not(.dark) .dock-scrollbar {
+  background: rgba(250, 252, 255, 0.5);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.75), 0 0 0 1px var(--day-line), 0 12px 30px rgba(13, 23, 38, 0.2);
+}
+
+:root:not(.dark) [role="menu"]:not(#charm-picker *) {
+  border-color: var(--day-line);
+  box-shadow: 0 16px 36px rgba(13, 23, 38, 0.26);
+}
+
+:root:not(.dark) .messages-container [data-bubble="me"] { background-color: #0062c4; }
+:root:not(.dark) .messages-container [data-bubble]:not([data-bubble="me"]) { color: var(--day-ink); }
+
+:root:not(.dark) :is(button, a, [role="button"], [tabindex]):focus-visible:not(#charm-picker *) {
+  outline: 2px solid #007a3d;
+  outline-offset: 1px;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.7);
+}

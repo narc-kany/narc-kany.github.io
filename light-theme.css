@@ -1,0 +1,182 @@
+/* Daylight: the light theme of the main page, its full sections, both book shelves and the updates bar.
+   navbar.js sets data-theme; script.js draws the Sun and the sky. The simulator has its own: macos-src/src/neon.css.
+   Ink is #0d1726 and #24364f. Accents used for text are dark enough for 4.5:1 on their own surface. */
+[data-theme="light"] {
+  color-scheme: light;
+
+  --neon-cyan: #00687a;
+  --neon-green: #007a3d;
+  --neon-mint: #00a854;
+  --neon-lime: #00662f;
+  --neon-amber: #8a4b00;
+  --neon-gold: #c98a00;
+
+  --bg: #f3f7fc;
+  --fg: #0d1726;
+  --muted: #465672;
+  --dark-accent: #00703a;
+
+  --pill-bg: rgba(250, 252, 255, 0.82);
+  --pill-line: rgba(0, 122, 61, 0.4);
+  --cta-bg: rgba(0, 122, 61, 0.08);
+  --cta-line: rgba(0, 122, 61, 0.45);
+  --cta-ink: #064e3b;
+  --cta-rest: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  --cta-wipe: #007a3d;
+  --cta-on-wipe: #ffffff;
+  --cta-glow: 0 0 16px rgba(0, 122, 61, 0.3);
+  --role: #007a3d;
+  --role-edge: rgba(0, 122, 61, 0.45);
+  --role-glow: none;
+  --switch-bg: rgba(255, 255, 255, 0.68);
+  --switch-line: rgba(217, 119, 6, 0.42);
+  --switch-tick: rgba(146, 84, 8, 0.4);
+  --switch-glow: rgba(245, 158, 11, 0.45);
+  --thumb-bg: #fffaf0;
+  --thumb-glow: inset 0 0 0 1px rgba(217, 119, 6, 0.45), 0 0 12px rgba(245, 158, 11, 0.5);
+  --cursor: #ee7abe; /* blended as a difference, this shows as dark green on the pale sky */
+  --split-a: rgba(0, 168, 84, 0.55);
+  --split-b: rgba(0, 120, 170, 0.45);
+
+  --line: rgba(13, 23, 38, 0.3);
+  --ink-2: #24364f;
+}
+
+/* Two accents per planet, deepened from the dark theme's */
+[data-theme="light"] {
+  & [data-planet="0"] { --ux-a: #80491b; --ux-b: #b97b3c; }
+  & [data-planet="1"] { --ux-a: #7d4e00; --ux-b: #c48a14; }
+  & [data-planet="2"] { --ux-a: #006647; --ux-b: #0090a8; }
+  & [data-planet="3"] { --ux-a: #a52e15; --ux-b: #d0663a; }
+  & [data-planet="4"] { --ux-a: #7d4e00; --ux-b: #c9781a; }
+  & [data-planet="5"] { --ux-a: #63532c; --ux-b: #8b8371; }
+  & [data-planet="6"] { --ux-a: #005f70; --ux-b: #2f7fc4; }
+  & [data-planet="7"] { --ux-a: #3540b5; --ux-b: #7a48c8; }
+  & [data-planet="8"] { --ux-a: #8a4110; --ux-b: #c27a1c; }
+}
+
+/* Headings */
+[data-theme="light"] .big-text { -webkit-text-stroke-color: rgba(0, 168, 84, 0.5); }
+[data-theme="light"] .big-text.is-active {
+  color: transparent;
+  -webkit-text-stroke-color: #007a3d;
+  filter: drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.95)); /* a pale edge, for where the outline crosses a planet */
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  [data-theme="light"] .big-text.is-active span:hover { color: rgba(0, 168, 84, 0.45); }
+}
+
+/* Logo: the same colours, deep enough to hold their shape on a pale page */
+[data-theme="light"] .pk-logo {
+  --pk-yellow: #e0a100;
+  --pk-orange: #e86a00;
+  --pk-red: #e01250;
+  --pk-purple: #7a3fe0;
+  --pk-blue: #0092cc;
+  --pk-green: #00994d;
+  --pk-glow: 0.3px;
+  --pk-text-glow: none;
+}
+[data-theme="light"] h1 .pk-logo { --pk-fill: 0.72; }
+[data-theme="light"] .pk-beak { fill: #0d1726; }
+
+/* Header */
+[data-theme="light"] .site-header.is-scrolled { box-shadow: 0 10px 28px -14px rgba(13, 23, 38, 0.45); }
+[data-theme="light"] .sparkle-button {
+  & > button { box-shadow: 0 6px 16px -8px rgba(13, 23, 38, 0.5), inset 0 0 0 1px rgba(0, 122, 61, 0.55); }
+  & > button:is(:hover, :focus-visible) { box-shadow: 0 0 22px rgba(0, 168, 84, 0.45), inset 0 0 0 1px #007a3d; }
+  & .spark::before { background: conic-gradient(from 0deg, transparent 0deg 260deg, #00a854 300deg, #0092cc 335deg, #0d1726 360deg); }
+  & .backdrop { background: #fbfdff; }
+  & .macos-icon, & > button:is(:hover, :focus-visible) .macos-icon { color: #00662f; filter: none; }
+  & .bodydrop { background: radial-gradient(circle, rgba(0, 168, 84, 0.4), transparent 70%); }
+  & .particle path { fill: color-mix(in srgb, var(--p-col) 55%, #00405a); }
+}
+
+/* Orb cards: frosted light glass */
+[data-theme="light"] .ux-parent {
+  --ux-grad: linear-gradient(140deg,
+    color-mix(in srgb, var(--ux-b) 18%, rgba(255, 255, 255, 0.88)),
+    rgba(255, 255, 255, 0.84) 46%,
+    color-mix(in srgb, var(--ux-b) 14%, rgba(255, 255, 255, 0.86)));
+  --ux-title: #0d1726;
+  --ux-body: #24364f;
+  --ux-cta: var(--ux-a);
+  --ux-orbit: color-mix(in srgb, var(--ux-b) 15%, transparent);
+  --ux-fill: rgba(255, 255, 255, 0.85);
+  --ux-glow: color-mix(in srgb, var(--ux-b) 24%, transparent);
+  --ux-rim: color-mix(in srgb, var(--ux-a) 48%, transparent);
+}
+[data-theme="light"] .ux-card { box-shadow: 0 26px 48px -22px rgba(13, 23, 38, 0.5), 0 0 30px var(--ux-glow); }
+[data-theme="light"] .ux-glass { background: linear-gradient(35deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.55)); }
+[data-theme="light"] .ux-circle {
+  box-shadow: -8px 8px 16px rgba(13, 23, 38, 0.1), inset 0 0 0 1px color-mix(in srgb, var(--ux-a) 22%, transparent);
+}
+[data-theme="light"] .ux-circle svg { color: var(--ux-a); filter: none; }
+[data-theme="light"] .ux-social-btn { box-shadow: 0 6px 10px -6px rgba(13, 23, 38, 0.45); }
+[data-theme="light"] .ux-more-btn { text-shadow: none; }
+[data-theme="light"] :is(.ux-more-btn, .ux-social-btn):hover { color: #0d1726; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  [data-theme="light"] .is-front .ux-parent:hover .ux-card { box-shadow: -18px 30px 48px -20px rgba(13, 23, 38, 0.5), 0 0 40px var(--ux-glow); }
+}
+
+[data-theme="light"] .galileo-btn canvas { filter: drop-shadow(0 8px 10px rgba(13, 23, 38, 0.28)); }
+[data-theme="light"] .galileo-btn:is(:hover, :focus-visible) canvas {
+  filter: drop-shadow(0 0 12px rgba(201, 138, 0, 0.6)) drop-shadow(0 8px 10px rgba(13, 23, 38, 0.28));
+}
+
+/* Dots and cue */
+[data-theme="light"] .dot-nav::before { background: linear-gradient(to bottom, transparent, var(--line) 15%, var(--line) 85%, transparent); }
+[data-theme="light"] .dot-btn {
+  border-color: rgba(13, 23, 38, 0.6);
+  background: rgba(255, 255, 255, 0.85);
+  &::after { background: color-mix(in srgb, var(--dc) 72%, #0d1726); opacity: 0.7; }
+  &:hover, &.is-active { border-color: #0d1726; }
+  &.is-active { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.7), 0 0 12px var(--dc); }
+  &.is-active::after { opacity: 1; }
+  &:focus-visible { outline-color: #0d1726; }
+}
+[data-theme="light"] .scroll-cue { opacity: 0.9; }
+[data-theme="light"] .scroll-cue.is-hidden { opacity: 0; }
+[data-theme="light"] :is(.scroll-mouse, .scroll-chevron) { border-color: #24364f; }
+[data-theme="light"] .scroll-mouse::after { background: #24364f; }
+
+/* Full sections */
+[data-theme="light"] .panel {
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent),
+    rgba(243, 247, 252, 0.95);
+}
+[data-theme="light"] :is(.panel-title, .bs-head h2) { color: var(--fg); text-shadow: none; }
+[data-theme="light"] :is(.stat-num, .edu-inst, .exp-company, .pub-title) { text-shadow: none; }
+[data-theme="light"] .panel-close { background: rgba(255, 255, 255, 0.92); }
+[data-theme="light"] .panel-close:hover { background: var(--accent); }
+[data-theme="light"] .card-body { color: var(--ink-2); }
+[data-theme="light"] .contact-link {
+  border-color: var(--line);
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--fg);
+  & span { color: var(--muted); }
+  &:is(:hover, :focus-visible) { border-color: var(--accent); background: #fff; }
+}
+
+/* Book shelves and the detail sheet: they take --fg, --bg and --accent */
+[data-theme="light"] :is(#shelf-blogs, .bs-detail[data-kind="article"]) { --accent: #005f70; }
+[data-theme="light"] .bs-sp-stripe { box-shadow: none; }
+[data-theme="light"] section.bs-section { --bs-spine: #dfe7f1; }
+
+/* Updates bar: its rules are in rolling-hud.css, only the colours change */
+[data-theme="light"] {
+  --hud-bg: rgba(255, 255, 255, 0.72);
+  --hud-strip: rgba(255, 255, 255, 0.6);
+  --hud-pill: rgba(255, 255, 255, 0.78);
+  --hud-text: #0d1726;
+  --hud-soft: #334155;
+  --hud-edge: rgba(15, 23, 42, 0.14);
+  --hud-line: rgba(15, 23, 42, 0.14);
+  --hud-rim: rgba(0, 122, 61, 0.42);
+  --hud-accent: #006b36;
+  --hud-tag: #006b36;
+  --hud-live: #a3470a;
+  --hud-live-rim: rgba(180, 83, 9, 0.45);
+  --hud-shadow: 0 -10px 26px -14px rgba(13, 23, 38, 0.35);
+}

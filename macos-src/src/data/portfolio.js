@@ -1,7 +1,9 @@
 // Single source of truth for everything personal in the simulator.
 // Every app (Messages, Notes, Finder, Safari, Terminal, Maps, Mail, Phone, Calendar,
 // Reminders, Contacts and the showcase apps) reads from here.
-// Two sources: the portfolio's own index.html (profile, bio, experience, education,
+// The main page takes its text from here as well: scripts/sync-site.mjs copies it into index.html and
+// projects-data.js (npm run sync, and before every build). Articles live in ../blogs-data.js.
+// It began as two sources: the portfolio's index.html (profile, bio, experience, education,
 // projects, publications), and facts Sivanesh supplied directly for the simulator
 // (the "Supplied by Sivanesh" section below: EXL systems, patent, dodi, side quests, places).
 // Nothing here is invented: where a date, figure or link was not supplied it is left out.
@@ -143,7 +145,63 @@ export const publications = [
 ];
 
 /** @type {Project[]} */
+// Optional: spine (short title for the book's spine), brief (one line for the chat), date and isNew (updates bar).
 export const projects = [
+  {
+    id: "pdf-extractor-pro",
+    title: "PDF Extractor Pro",
+    subtitle: "AGENT SKILL · MCP",
+    brief: "Deterministic, verified bulk PDF extraction as a drop-in agent skill, with a CLI and a native MCP server.",
+    summary:
+      "Most LLM workflows fall apart the moment you hand them a messy PDF—layouts scramble, tables lose alignment, and you have no proof nothing got dropped along the way. I built PDF Extractor Pro as a drop-in AI agent skill that brings deterministic, verified bulk extraction straight into Claude Code, Claude Desktop, Codex, Cursor, Windsurf, and Cline. It ships with a formal SKILL.md spec, predictable Python execution modules, and a native MCP server (pdfx-mcp) you can launch via uvx, while the pdfx CLI handles remote SharePoint, Google Drive, S3, Qdrant, and Neo4j pipelines.",
+    tags: ["Agent Skill", "MCP", "Python", "CLI"],
+    image: "../assets/projects/agent-skill-cover.png",
+    repo: "https://github.com/narc-kany/pdf_extractor_pro_skill",
+    date: "2026-11-22",
+    isNew: true,
+  },
+  {
+    id: "dag-orchestrator-skill",
+    title: "DAG Orchestrator Skill",
+    spine: "DAG Orchestrator",
+    subtitle: "MULTI-AGENT DAG",
+    brief: "Turns compound questions into a validated, bounded DAG, runs it in parallel over MCP and answers with grounded provenance.",
+    summary:
+      "When a compound question needs several tools working together, letting an agent stumble through them one by one gets slow and unreliable fast. The DAG Orchestrator Skill turns those requests into a validated, bounded Directed Acyclic Graph, fans independent work out in parallel over MCP, and brings the answers back together with grounded provenance. The reference setup targets a 3,000 ms latency budget—capping execution at 2,600 ms and keeping 400 ms for synthesis—backed by a four-tier epistemic hierarchy that settles conflicting evidence deterministically, enforces confidence thresholds, and abstains instead of guessing. The MCP transport is pluggable, with an in-process transport included for offline evaluation.",
+    tags: ["Multi-agent", "DAG", "MCP", "Agent Skill"],
+    image: "../assets/projects/agent-skill-cover.png",
+    repo: "https://github.com/narc-kany/dag_orchestrator_skill",
+    date: "2026-11-20",
+    isNew: true,
+  },
+  {
+    id: "payroll-automation",
+    title: "Enterprise Payroll Process Automation",
+    spine: "Payroll Automation",
+    subtitle: "AGENTIC IPA · MCP",
+    brief: "A typed MCP payroll workflow: language models handle free text, deterministic code handles the money.",
+    summary:
+      "Classic payroll RPA just replays mouse clicks through an HR screen—it cannot tell a $1,846 prorated paycheck from a $184,600 typo, breaks the moment a vendor moves a button, and leaves a screen recording instead of a real audit trail. I replaced that click-choreography with a modular, typed MCP workflow built around a simple split of trust: language models handle free text, and deterministic code handles the money. Inputs clear guardrails and a closed schema first, then Decimal arithmetic takes over against a data-driven compliance table. It handles batch payroll across federal, CA, NY, and TX rules (FICA, SDI, federal weekly and CA daily 1.5x/2x overtime, bonus supplemental withholding, 401(k) caps, garnishments, and proration), pauses for human review on anomalies (confidence below 0.85, variance above $10,000, or tax rate outside 5–55%), and simulates encrypted payslip delivery restricted to corporate mailboxes.",
+    tags: ["Agentic IPA", "MCP", "Human in the loop", "Guardrails"],
+    image: "../assets/projects/agent-skill-cover.png",
+    repo: "https://github.com/narc-kany/payroll-automation-skill",
+    date: "2026-11-18",
+    isNew: true,
+  },
+  {
+    id: "dharma",
+    title: "Dharma: AI-Powered Legal GraphRAG",
+    spine: "Dharma",
+    subtitle: "LEGAL GRAPHRAG",
+    brief: "Legal GraphRAG for Indian legal frameworks, pairing vector similarity with a structured knowledge graph.",
+    summary:
+      "Legal questions rarely live inside a single paragraph—one statute points to an amendment, which ties into a precedent or procedural rule. Vector search alone finds similar phrasing, but misses how those pieces actually connect. I built Dharma as an end-to-end Legal GraphRAG system for Indian legal frameworks, pairing vector similarity with a structured knowledge graph so retrieval captures both wording and the relationships behind it.",
+    tags: ["GraphRAG", "Knowledge graph", "Vector search", "Legal"],
+    image: "../assets/blogs/legal.png",
+    repo: "https://github.com/narc-kany/dharma",
+    date: "2026-06-08",
+    isNew: false,
+  },
   {
     id: "bhogar",
     title: "Bhogar",
@@ -238,7 +296,7 @@ export function findItem(query) {
 }
 
 // ---- Supplied by Sivanesh ---------------------------------------------------------------
-// Facts given directly for the simulator (not on index.html). Undated items stay undated.
+// Facts given directly for the simulator (they reached index.html later). Undated items stay undated.
 
 export const instagram = "https://www.instagram.com/quantum_tachyon/"; // from index.html
 
@@ -535,7 +593,7 @@ export const mailInbox = [
     subject: "Bhogar · hybrid quantum ML, shipped as an API",
     preview: "RDKit features into a PennyLane + PyTorch model…",
     body: [
-      projects[0].summary,
+      projects.find((p) => p.id === "bhogar").summary,
       "RDKit turns molecules into features, a hybrid PennyLane + PyTorch model predicts molecular properties, and the pipeline is served as a live API.",
       `Published in ${publications[0].venue}.`,
     ],

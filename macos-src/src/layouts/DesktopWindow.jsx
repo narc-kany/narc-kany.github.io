@@ -5,6 +5,7 @@ import AppWindow from "../components/AppWindow";
 import { useAppStore } from "../store/Appstore";
 import TopBar from "../components/TopBar";
 import DhristiBommai from "../components/DhristiBommai";
+import CharmPicker from "../components/dhristi/CharmPicker";
 import ContextMenu from "../components/ContextMenu";
 import { AnimatePresence, motion } from "framer-motion";
 import { FiFolder, FiFile } from "react-icons/fi";
@@ -990,6 +991,7 @@ export default function Desktop({ setStage, isLocked = false }) {
         <>
           {/* Hanging charm: after the windows so it hangs over them, before menus so they cover it. */}
           <DhristiBommai />
+          <CharmPicker />
 
           {/* Context Menu */}
           <AnimatePresence>

@@ -1,22 +1,142 @@
-/* Launcher button (beside the brand) and the simulator overlay. */
-#macos-launch {
+/* Launcher button at the right of the header (icon only, with sparks from navbar.js) and the simulator overlay. */
+.sparkle-button {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
   flex: none;
-  width: 2rem;
-  height: 2rem;
-  margin-right: 0.75rem;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+}
+
+.sparkle-button > button {
+  --active: 0;
+  position: relative;
   display: grid;
   place-items: center;
-  border: none;
-  border-radius: 50%;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
   cursor: pointer;
-  color: var(--accent);
-  background: color-mix(in srgb, var(--muted) 35%, transparent);
-  transition: background 0.3s;
+  box-shadow: 0 0 18px rgba(57, 255, 20, 0.22), inset 0 0 0 1px rgba(57, 255, 20, 0.35);
+  transition: transform 0.25s cubic-bezier(0.165, 0.84, 0.44, 1), box-shadow 0.3s ease;
 }
-#macos-launch:hover { background: color-mix(in srgb, var(--muted) 55%, transparent); }
-#macos-launch:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-#macos-launch svg { width: 1rem; height: 1rem; }
-:root[data-theme="light"] #macos-launch { color: var(--fg); }
+
+.sparkle-button > button:is(:hover, :focus-visible) {
+  --active: 1;
+  transform: scale(1.08);
+  box-shadow:
+    0 0 28px rgba(57, 255, 20, 0.55),
+    0 0 48px rgba(0, 255, 136, 0.28),
+    inset 0 0 0 1px rgba(57, 255, 20, 0.8);
+}
+
+.sparkle-button > button:focus-visible {
+  outline: 2px solid #39ff14;
+  outline-offset: 4px;
+}
+
+/* A light running round the rim */
+.sparkle-button .spark {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.sparkle-button .spark::before {
+  content: "";
+  position: absolute;
+  inset: -50%;
+  background: conic-gradient(from 0deg, transparent 0deg 260deg, #39ff14 300deg, #00f3ff 335deg, #fff 360deg);
+  opacity: calc(0.45 + var(--active) * 0.55);
+  animation: sparkleSpin 2.6s linear infinite;
+}
+
+.sparkle-button .backdrop {
+  position: absolute;
+  inset: 2px;
+  z-index: 1;
+  border-radius: 999px;
+  background: rgba(6, 14, 14, 0.92);
+  pointer-events: none;
+}
+
+.sparkle-button .macos-icon {
+  position: relative;
+  z-index: 2;
+  width: 22px;
+  height: 22px;
+  color: #baffc9;
+  filter: drop-shadow(0 0 6px rgba(57, 255, 20, 0.45));
+  transition: transform 0.28s ease, color 0.25s ease, filter 0.25s ease;
+  pointer-events: none;
+}
+
+.sparkle-button > button:is(:hover, :focus-visible) .macos-icon {
+  color: #39ff14;
+  transform: scale(1.1);
+  filter: drop-shadow(0 0 12px rgba(57, 255, 20, 0.85));
+}
+
+.sparkle-button .bodydrop {
+  position: absolute;
+  inset: 6px;
+  z-index: -1;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(57, 255, 20, 0.45), transparent 70%);
+  filter: blur(10px);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.sparkle-button .particle-pen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sparkle-button .particle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0);
+}
+
+.sparkle-button .particle path { fill: var(--p-col, #39ff14); }
+
+/* :focus-visible, not :focus-within: closing the simulator returns the focus here, and the sparks would never stop. */
+.sparkle-button:is(:hover, :has(:focus-visible)) .bodydrop { opacity: 0.9; }
+.sparkle-button:is(:hover, :has(:focus-visible)) .particle { animation: sparkBurst var(--dur, 1.1s) ease-out var(--delay, 0s) infinite; }
+
+@keyframes sparkleSpin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes sparkBurst {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.2) rotate(0deg); }
+  20% { opacity: 1; }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--tx, 0px)), calc(-50% + var(--ty, -36px))) scale(var(--sc, 0.9)) rotate(110deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sparkle-button .spark::before,
+  .sparkle-button .particle { animation: none !important; }
+  .sparkle-button > button,
+  .sparkle-button .macos-icon { transition: none; }
+}
 
 #macos-overlay { position: fixed; inset: 0; z-index: 1000; background: #000; }
 #macos-frame { width: 100%; height: 100%; border: 0; display: block; background: #000; opacity: 0; }

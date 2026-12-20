@@ -1,0 +1,276 @@
+/* Rolling updates bar: dark space glass, or daylight glass with the colours from light-theme.css. */
+:root {
+  --hud-main-h: 84px;
+  --hud-ticker-h: 30px;
+  --hud-h: calc(var(--hud-main-h) + var(--hud-ticker-h) + 2px); /* and a hairline over each row */
+  --hud-bay-w: 148px;
+  --hud-bird-h: 38px;
+
+  --hud-bg: rgba(6, 11, 20, 0.78);
+  --hud-strip: rgba(3, 6, 12, 0.88);
+  --hud-pill: rgba(6, 12, 22, 0.6);
+  --hud-text: #eef4ff;
+  --hud-soft: #a9b8d0;
+  --hud-edge: color-mix(in srgb, var(--active-color) 25%, rgba(57, 255, 20, 0.22));
+  --hud-line: rgba(255, 255, 255, 0.08);
+  --hud-rim: rgba(57, 255, 20, 0.34);
+  --hud-accent: #39ff14;
+  --hud-tag: #5fe9f5;
+  --hud-live: #39ff14;
+  --hud-live-rim: rgba(57, 255, 20, 0.34);
+  --hud-shadow: 0 -14px 34px -18px rgba(57, 255, 20, 0.28);
+}
+
+/* Below the detail sheet (900) and the simulator overlay (1000). */
+.portfolio-hud {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 800;
+  border-top: 1px solid var(--hud-edge);
+  color: var(--hud-text);
+  background: var(--hud-bg);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--hud-shadow);
+  font-family: var(--font-hud);
+  transition: transform 0.35s cubic-bezier(.22, 1, .36, 1), visibility 0.35s;
+}
+
+.portfolio-hud.is-hidden {
+  transform: translateY(calc(100% + 30px));
+  visibility: hidden;
+}
+
+.portfolio-hud.is-hidden * { animation-play-state: paused; }
+
+.portfolio-hud :focus-visible,
+.hud-reopen-btn:focus-visible {
+  outline: 2px solid var(--hud-accent);
+  outline-offset: -2px;
+}
+
+.hud-close-btn,
+.hud-reopen-btn {
+  border: 1px solid var(--hud-rim);
+  background: var(--hud-bg);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  color: var(--hud-accent);
+  cursor: pointer;
+}
+
+.hud-close-btn {
+  position: absolute;
+  top: -29px;
+  right: 12px;
+  width: 36px;
+  height: 28px;
+  border-bottom: none;
+  border-radius: 10px 10px 0 0;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.hud-reopen-btn {
+  position: fixed;
+  right: var(--edge);
+  bottom: 10px;
+  z-index: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  font: 700 10px/1 var(--font-hud);
+  letter-spacing: 0.1em;
+}
+
+.hud-reopen-btn[hidden] { display: none; }
+
+.hud-close-btn:hover,
+.hud-reopen-btn:hover { border-color: var(--hud-accent); }
+
+.hud-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 6px currentColor;
+  animation: hud-pulse 2s ease-in-out infinite;
+}
+
+/* Upper row */
+.hud-main {
+  display: flex;
+  height: var(--hud-main-h);
+}
+
+.hud-logo-area {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: var(--hud-bay-w);
+  border-right: 1px solid var(--hud-line);
+}
+
+.hud-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--hud-soft);
+  font-size: 10px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.hud-live,
+.hud-headline-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 1px solid var(--hud-rim);
+  border-radius: 999px;
+  background: var(--hud-pill);
+  color: var(--hud-accent);
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.1em;
+}
+
+.hud-live { border-color: var(--hud-live-rim); color: var(--hud-live); }
+
+/* Headline */
+.hud-cur-event {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 0 28px;
+  overflow: hidden;
+  color: var(--hud-text);
+  text-decoration: none;
+}
+
+.hud-headline-text {
+  max-width: 100%;
+  overflow: hidden;
+  font: 700 clamp(15px, 1.35vw, 20px)/1.3 var(--font-hud);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  transition: opacity 0.28s ease, transform 0.28s ease, color 0.2s ease;
+}
+
+.hud-headline-text.is-switching {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.hud-cur-event:hover .hud-headline-text { color: var(--hud-accent); }
+
+/* Ticker */
+.hud-ticker {
+  display: flex;
+  height: calc(var(--hud-ticker-h) + 1px);
+  border-top: 1px solid var(--hud-line);
+  background: var(--hud-strip);
+}
+
+.hud-ticker-viewport {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.hud-ticker-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  height: 100%;
+  animation: hud-marquee var(--hud-ticker-speed, 120s) linear infinite;
+}
+
+.hud-ticker-viewport:hover .hud-ticker-track,
+.hud-ticker-viewport:focus-within .hud-ticker-track { animation-play-state: paused; }
+
+.hud-ticker-group { display: flex; }
+
+.hud-ticker-item {
+  display: flex;
+  gap: 10px;
+  padding-left: 22px;
+  color: var(--hud-soft);
+  font-size: 11.5px;
+  line-height: var(--hud-ticker-h);
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.hud-ticker-item:hover { color: var(--hud-text); }
+.hud-ticker-tag { color: var(--hud-tag); text-transform: uppercase; }
+
+.hud-ticker-item::after {
+  content: "·";
+  padding-left: 12px;
+  color: var(--hud-soft);
+}
+
+/* Counter */
+.hud-stat-box {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 124px;
+  border: 0;
+  border-left: 1px solid var(--hud-rim);
+  background: var(--hud-pill);
+  font: 700 10.5px/1 var(--font-hud);
+  letter-spacing: 0.1em;
+  cursor: pointer;
+}
+
+.hud-stat-symbol { color: var(--hud-text); }
+.hud-stat-value { color: var(--hud-accent); font-size: 14px; }
+.hud-stat-box:hover { box-shadow: inset 0 0 14px var(--hud-rim); }
+
+@keyframes hud-marquee { to { transform: translateX(-50%); } }
+@keyframes hud-pulse { 50% { opacity: 0.45; } }
+
+@media (width < 768px) {
+  :root {
+    --hud-main-h: 76px;
+    --hud-bay-w: 84px;
+    --hud-bird-h: 30px;
+  }
+  .hud-time { display: none; }
+  .hud-cur-event { gap: 6px; padding: 0 14px; }
+  .hud-headline-text {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: 13px;
+    white-space: normal;
+  }
+  .hud-stat-box { width: 100px; }
+}
+
+/* No movement: the ticker scrolls by hand. */
+@media (prefers-reduced-motion: reduce) {
+  .hud-ticker-track,
+  .hud-dot { animation: none; }
+  .hud-ticker-viewport { overflow-x: auto; scrollbar-width: none; }
+  .hud-ticker-group[aria-hidden] { display: none; }
+  .portfolio-hud,
+  .hud-headline-text { transition: none; }
+}

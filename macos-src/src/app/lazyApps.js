@@ -8,6 +8,7 @@ export const LazySettings = lazy(() => import("./Settings"));
 export const LazyMacGallery = lazy(() => import("./Gallary"));
 export const LazyContactsApp = lazy(() => import("./Contacts"));
 export const LazyNotes = lazy(() => import("./Notes"));
+export const LazyBlogs = lazy(() => import("./BlogReader"));
 export const LazyTerminal = lazy(() => import("./Terminal"));
 export const LazyFinder = lazy(() => import("./Finder"));
 export const LazyTrash = lazy(() => import("./Trash"));

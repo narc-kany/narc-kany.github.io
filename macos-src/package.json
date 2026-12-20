@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "sync": "node scripts/sync-site.mjs",
+    "build": "npm run sync && vite build",
     "lint": "eslint .",
     "preview": "vite preview"
   },

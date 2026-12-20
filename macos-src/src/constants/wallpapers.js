@@ -27,6 +27,13 @@ const WALLPAPER_FILES = [
   "three.webp",
 ];
 
+// Sivanesh's own photos. Photos shows them after the wallpapers; the desktop's wallpaper menu does not offer them.
+// `focus` is the object-position of the square grid tile.
+const PHOTO_FILES = [
+  { fileName: "temple-editorial.webp", alt: "Sivanesh sitting on painted stone steps in front of a mural", focus: "center" },
+  { fileName: "studio-portrait.webp", alt: "Close-up portrait of Sivanesh in an olive shirt", focus: "center 10%" },
+];
+
 const getWallpaperName = (fileName) => {
   const stem = fileName.replace(/\.[^.]+$/, "");
   return stem.replace(/[-_]/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
@@ -34,22 +41,28 @@ const getWallpaperName = (fileName) => {
 
 export const DEFAULT_WALLPAPER = "Wallpaper/GoldenGate_6k.webp";
 
-export const WALLPAPERS = WALLPAPER_FILES.map((fileName) => ({
+const entry = (fileName) => ({
   id: `Wallpaper/${fileName}`,
   name: getWallpaperName(fileName),
   src: `Wallpaper/${fileName}`,
   thumb: `Wallpaper/thumbs/${fileName}`,
-})).sort((a, b) => a.name.localeCompare(b.name));
+});
+
+export const WALLPAPERS = WALLPAPER_FILES.map(entry).sort((a, b) => a.name.localeCompare(b.name));
+
+export const PHOTOS = [...WALLPAPERS, ...PHOTO_FILES.map(({ fileName, ...view }) => ({ ...entry(fileName), ...view }))];
+
+const ALL_FILES = PHOTOS.map((photo) => photo.src.replace("Wallpaper/", ""));
 
 const VALID_BY_STEM = new Map(
-  WALLPAPER_FILES.map((fileName) => [
+  ALL_FILES.map((fileName) => [
     fileName.replace(/\.[^.]+$/, ""),
     `Wallpaper/${fileName}`,
   ])
 );
 
 const THUMB_BY_SRC = new Map(
-  WALLPAPER_FILES.map((fileName) => [
+  ALL_FILES.map((fileName) => [
     `Wallpaper/${fileName}`,
     `Wallpaper/thumbs/${fileName}`,
   ])

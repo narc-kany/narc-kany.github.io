@@ -62,19 +62,20 @@
     session.boot = null;
   }
 
-  function close() {
+  function close(event, section) {
     if (!session) return;
     session.overlay.remove();
     session.background.forEach(function (el) { el.inert = false; });
     document.documentElement.style.overflow = session.overflow;
     session = null;
     button.focus({ preventScroll: true });
+    if (section) window.SolarPortfolio.goTo(section);
   }
 
   button.addEventListener('click', open);
   window.addEventListener('message', function (event) {
     if (!session || event.origin !== window.location.origin || event.source !== session.frame.contentWindow) return;
     if (event.data && event.data.type === 'desktop:boot') reveal();
-    if (event.data && event.data.type === 'desktop:exit') close();
+    if (event.data && event.data.type === 'desktop:exit') close(event, event.data.section);
   });
 })();

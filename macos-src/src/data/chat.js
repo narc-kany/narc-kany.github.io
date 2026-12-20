@@ -165,7 +165,7 @@ const TOPICS = [
     answer: () => ({
       text: [
         "Flagship builds:",
-        ...projects.map((p) => `• ${p.title} (${p.subtitle}): ${p.summary}`),
+        ...projects.map((p) => `• ${p.title} (${p.subtitle}): ${p.brief ?? p.summary}`),
       ],
       actions: [open("Projects folder", "finder:/portfolio/projects"), link("GitHub", profile.github)],
     }),

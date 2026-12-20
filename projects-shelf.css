@@ -1,7 +1,8 @@
-/* Projects section: 3D book shelf + detail sheet. Scoped to #projects, .bs-detail and .bs-cursor.
-   Colours come from the site's theme variables in style.css (--bg, --fg, --muted, --accent). */
-#projects.bs-section {
-  --bs-h: min(40vh, 27vw);
+/* Book shelf sections (Projects, Blogs) + detail sheet. Scoped to .bs-section, .bs-detail and .bs-cursor.
+   Colours come from style.css; each shelf panel sets its own --accent there. */
+section.bs-section {
+  /* What is left once the bars, heading and caption have their space */
+  --bs-h: clamp(120px, 100dvh - var(--dock) - 410px, 27vw);
   --bs-ease: cubic-bezier(.2, .8, .2, 1);
   --bs-rule: color-mix(in srgb, var(--fg) 55%, transparent);
   --bs-rule-soft: color-mix(in srgb, var(--fg) 16%, transparent);
@@ -10,13 +11,14 @@
 
   position: relative;
   width: 100%;
-  min-height: 100vh;
+  height: 100%;
+  display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 1.1rem;
-  padding: 6.5rem 0 3rem;
-  overflow: hidden;
+  gap: 0.7rem;
+  padding: 0.5rem 0;
+  overflow-x: clip; /* the books beyond the edges must not make the panel scroll sideways */
 }
 
 .bs-head {
@@ -24,7 +26,16 @@
 }
 
 .bs-head h2 {
-  margin: 0;
+  font-family: var(--font-title);
+  font-size: clamp(1.5rem, 4vw, 3rem);
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  text-shadow: 0 0 26px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+.bs-kicker {
+  margin-bottom: 0.7rem;
+  color: var(--accent);
 }
 
 .bs-measure {
@@ -44,59 +55,6 @@
   text-transform: uppercase;
 }
 
-/* Category tabs with a sliding indicator */
-.bs-tabs {
-  position: relative;
-  z-index: 3;
-  display: flex;
-  max-width: calc(100% - 2rem);
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.bs-tabs::-webkit-scrollbar {
-  display: none;
-}
-
-.bs-tab-ind {
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 100%;
-  background: var(--accent);
-  pointer-events: none;
-  transition: transform 0.6s var(--bs-ease), width 0.6s var(--bs-ease);
-}
-
-.bs-tab {
-  position: relative;
-  z-index: 1;
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  height: 1.6rem;
-  padding: 0 0.75rem;
-  border: 1px solid var(--bs-rule);
-  background: transparent;
-  color: var(--fg);
-  font-family: var(--font-mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: color 0.45s var(--bs-ease);
-}
-
-.bs-tab + .bs-tab {
-  margin-left: -1px;
-}
-
-.bs-tab[aria-pressed="true"] {
-  color: var(--bs-on-accent);
-}
-
-.bs-tab:focus-visible,
 .bs-open:focus-visible,
 .bs-arrow:focus-visible,
 .bs-close:focus-visible,
@@ -108,13 +66,13 @@
 /* The shelf */
 .bs-shelf-wrap {
   position: relative;
-  width: 100%;
+  width: calc(100% - 13rem);
 }
 
 .bs-shelf {
   position: relative;
   z-index: 1;
-  height: calc(var(--bs-h) + 80px);
+  height: calc(var(--bs-h) + 48px);
   perspective: 2200px;
   perspective-origin: 50% 50%;
   touch-action: pan-y;
@@ -213,6 +171,7 @@
   width: 46%;
   height: 0.3rem;
   background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
 }
 
 /* Cover: the project's own artwork in an editorial frame */
@@ -222,13 +181,15 @@
   transform: rotateY(90deg) translateZ(calc(var(--bs-ws) / 2 - 0.5px));
   display: flex;
   flex-direction: column;
-  padding: 9% 9% 8%;
+  padding: calc(var(--bs-d) * 0.08);
   border: 1px solid var(--bs-rule-soft);
   color: var(--fg);
   background:
     radial-gradient(circle at 50% 46%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 62%),
     linear-gradient(165deg, color-mix(in srgb, var(--fg) 11%, var(--bg)), color-mix(in srgb, var(--fg) 3%, var(--bg)));
-  box-shadow: 0 28px 54px -22px rgb(0 0 0 / calc(var(--o, 0) * 0.55));
+  box-shadow:
+    0 28px 54px -22px rgb(0 0 0 / calc(var(--o, 0) * 0.55)),
+    0 0 34px color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
 .bs-cv::before {
@@ -300,8 +261,8 @@
   color: var(--accent);
 }
 
-.bs-prev { left: max(1rem, 4vw); }
-.bs-next { right: max(1rem, 4vw); }
+.bs-prev { left: 0; }
+.bs-next { right: 0; }
 
 /* Caption with masked line swaps */
 .bs-caption {
@@ -361,25 +322,9 @@
 }
 
 .bs-open:hover {
+  box-shadow: 0 0 22px color-mix(in srgb, var(--accent) 55%, transparent);
   background: var(--accent);
   color: var(--bs-on-accent);
-}
-
-/* Grain, kept inside the section */
-.bs-grain {
-  position: absolute;
-  inset: 0;
-  z-index: 4;
-  pointer-events: none;
-  opacity: 0.35;
-  mix-blend-mode: soft-light;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.45 0 0 0 0 0.42 0 0 0 0 0.38 0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 220px 220px;
-}
-
-:root[data-theme="light"] .bs-grain {
-  mix-blend-mode: multiply;
-  opacity: 0.45;
 }
 
 /* Custom cursor: shown only while the mouse is over the shelf */
@@ -447,7 +392,9 @@
 .bs-cursor.is-open .bs-cursor-dot { transform: scale(0); }
 .bs-cursor.is-open .bs-cursor-label { transform: scale(1); }
 
-/* Detail sheet: above the site's nav, below the desktop simulator overlay */
+/* Detail sheet: above the rolling bar, below the desktop simulator overlay */
+.bs-detail[data-kind="article"] { --accent: #4deeff; }
+.bs-detail[data-kind="project"] { --accent: var(--neon-amber); }
 .bs-detail {
   --bs-rule: color-mix(in srgb, var(--fg) 55%, transparent);
   position: fixed;
@@ -459,7 +406,9 @@
   align-items: center;
   gap: 5vw;
   padding: 104px 6vw 52px 7vw;
-  background: var(--bg);
+  background:
+    radial-gradient(circle at 78% 46%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 52%),
+    var(--bg);
   color: var(--fg);
   will-change: clip-path, transform, opacity;
 }
@@ -593,16 +542,15 @@
 }
 
 @media (max-width: 767px) {
-  #projects.bs-section {
-    --bs-h: min(62vw, 40svh);
-    padding: 5.5rem 0 2.5rem;
+  section.bs-section {
+    --bs-h: clamp(120px, 100dvh - var(--dock) - 410px, 62vw);
   }
-  .bs-tab { padding: 0 0.5rem; font-size: 0.56rem; }
   .bs-cap-title { font-size: 1.6rem; }
-  #projects .bs-caption { width: calc(100% - 6.5rem); }
+  .bs-section .bs-caption { width: calc(100% - 6.5rem); }
   .bs-arrow { width: 2.25rem; height: 2.25rem; }
-  .bs-prev { left: 0.5rem; }
-  .bs-next { right: 0.5rem; }
+  .bs-shelf-wrap { width: calc(100% - 5.5rem); }
+  .bs-prev { left: -2.25rem; }
+  .bs-next { right: -2.25rem; }
   .bs-close { left: 1rem; top: 1.3rem; }
 }
 
@@ -613,25 +561,107 @@
 }
 
 .bs-caption {
-  width: min(92vw, 30rem);
+  width: min(calc(100% - 20rem), 30rem);
 }
 
-/* The page's 3D backdrop stays dark here in both themes, so in light mode the text
-   gets the same light card the other sections use. */
-:root[data-theme="light"] .bs-head,
-:root[data-theme="light"] .bs-tabs,
-:root[data-theme="light"] .bs-caption {
-  background: var(--card-bg);
-  -webkit-backdrop-filter: blur(14px) saturate(130%);
-  backdrop-filter: blur(14px) saturate(130%);
+/* Blogs: longer titles, and each book in its own colours. */
+.bs-tape.is-tinted .bs-sp,
+.bs-tape.is-tinted .bs-sp-num {
+  color: #f4f1e8;
 }
 
-:root[data-theme="light"] .bs-head {
-  padding: 1rem 2.5rem;
-  border-top: var(--hairline) solid var(--card-border);
+#blogs .bs-sp-title {
+  font-size: calc(var(--bs-ws) * 0.4);
 }
 
-:root[data-theme="light"] .bs-caption {
-  padding: 1rem 1.5rem 1.1rem;
-  border-top: var(--hairline) solid var(--card-border);
+#blogs .bs-cv { padding: calc(var(--bs-d) * 0.07); }
+#blogs .bs-cv-num { align-self: flex-start; }
+#blogs .bs-cv-art { margin: calc(var(--bs-d) * 0.05) 0; }
+
+#blogs .bs-cv-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+  flex: none;
+  overflow: hidden;
+  font-size: max(0.6rem, calc(var(--bs-d) * 0.078));
+  line-height: 1.1;
+}
+
+#blogs .bs-caption {
+  width: min(calc(100% - 20rem), 46rem);
+}
+
+#blogs .bs-cap-title {
+  height: 2.2em;
+  font-size: 1.6rem;
+}
+
+#blogs .bs-cap-title > span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+/* Long descriptions: the link button sits above the text, and the text scrolls. */
+.bs-detail.is-long .bs-detail-info {
+  max-width: 40rem;
+  max-height: 100%;
+  overflow-y: auto;
+  padding-right: 0.75rem;
+  scrollbar-width: thin;
+}
+
+.bs-detail.is-long { grid-template-rows: minmax(0, 1fr); }
+.bs-detail.is-long .bs-d-mask { flex: none; }
+.bs-detail.is-long .bs-d-mask:has(.bs-d-synopsis) { order: 1; }
+.bs-detail.is-long .bs-d-mask:has(.bs-d-credit) { order: 2; }
+.bs-detail.is-long .bs-d-title { font-size: clamp(1.9rem, 3.4vw, 3.2rem); line-height: 1; }
+.bs-detail.is-long .bs-d-synopsis { max-width: 62ch; font-size: 0.85rem; }
+
+@media (max-width: 860px) {
+  .bs-detail.is-long { grid-template-rows: none; grid-auto-rows: max-content; padding-top: 1.3rem; }
+  .bs-detail.is-long .bs-detail-info { max-width: 100%; max-height: none; overflow: visible; padding-right: 0; }
+  /* Stays reachable while the sheet scrolls. */
+  .bs-detail.is-long .bs-close {
+    position: sticky;
+    top: 0;
+    left: auto;
+    order: -2;
+    justify-self: start;
+    background: var(--bg);
+  }
+}
+
+@media (max-width: 767px) {
+  #blogs .bs-caption { width: calc(100% - 6.5rem); }
+  #blogs .bs-cap-title { height: 3.3em; font-size: 1.15rem; }
+  #blogs .bs-cap-title > span { -webkit-line-clamp: 3; }
+}
+
+/* Phones on their side: only the books, the title and the Open button fit. */
+@media (max-height: 560px) {
+  section.bs-section { --bs-h: clamp(90px, 100dvh - var(--dock) - 260px, 27vw); }
+  .bs-head {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .bs-cap-sub, .bs-cap-year { display: none; }
+  .bs-cap-title, #blogs .bs-cap-title { height: auto; font-size: 1.2rem; }
+  #blogs .bs-cap-title > span { -webkit-line-clamp: 1; }
+}
+
+/* Room for the longest project title, so the shelf does not shift when it comes up. */
+#projects .bs-caption { width: min(calc(100% - 20rem), 46rem); }
+
+@media (max-width: 767px) {
+  #projects .bs-caption { width: calc(100% - 6.5rem); }
+}
+
+@media (max-width: 767px) and (min-height: 561px) {
+  #projects .bs-cap-title { min-height: 2.2em; }
 }

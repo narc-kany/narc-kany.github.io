@@ -55,6 +55,7 @@ export default function Dock() {
     }
   });
 
+  const [width, setWidth] = useState(window.innerWidth);
   const [isMobile, setIsMobile] = useState(() => {
     if (typeof window !== "undefined") {
       return window.innerWidth < 768;
@@ -64,6 +65,7 @@ export default function Dock() {
 
   useEffect(() => {
     const handleResize = () => {
+      setWidth(window.innerWidth);
       setIsMobile(window.innerWidth < 768);
     };
     window.addEventListener("resize", handleResize);
@@ -140,6 +142,9 @@ export default function Dock() {
     return 1;
   };
 
+  // 48px, or down to 40px where that fits every icon on a laptop screen. Phones get 36px and scroll.
+  const fullSize = isMobile ? 36 : Math.max(40, Math.min(48, Math.floor((width - 60) / apps.length) - 4));
+
   const handleAppClick = (app) => {
     setBouncingAppId(app.id);
 
@@ -192,8 +197,7 @@ export default function Dock() {
             );
 
           const scale = getIconScale(index);
-          const baseSize = isMobile ? 36 : 48; // Compact 36px on mobile, 48px on desktop
-          const iconSize = baseSize * scale;
+          const iconSize = fullSize * scale;
           const appWindows = windows.filter((w) => {
             if (app.id === "Finder") {
               return w.appId === "Finder" || w.appId === "TextEdit" || w.appId === "PDFViewer";

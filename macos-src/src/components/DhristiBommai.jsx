@@ -1,7 +1,7 @@
 // The hanging charm from Dhristi-Bommai: a rope with three beads, dropped from its menu bar
 // icon, with the source's Verlet physics. Only the charm and the rope take the pointer; the
 // rest of the layer lets clicks through to windows, icons and the Dock.
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import {
   CONFIG,
   createRope,
@@ -20,6 +20,8 @@ import { CHARMS, useCharmStore } from "./dhristi/charms";
 
 const BEAD_COLORS = ["#D4AF37", "#6B2D18", "#D4AF37"];
 const BEAD_R = [5, 6, 5];
+const TAP = 6; // px the pointer may travel and still count as a tap, not a drag
+const RING = 8; // where the gold ring sits along the thread
 const TILT = 0.85; // main.py: the charm turns with 85% of the rope's end angle
 
 /* Tk's smooth=True line: a quadratic spline with the midpoints on the curve. */
@@ -37,9 +39,9 @@ function splinePath(points) {
 
 export default function DhristiBommai() {
   const visible = useCharmStore((s) => s.visible);
-  const charmId = useCharmStore((s) => s.charmId);
-  const next = useCharmStore((s) => s.next);
-  const charm = CHARMS.find((c) => c.id === charmId) || CHARMS[0];
+  const charm = useCharmStore((s) => s.charm);
+  const setActiveCharm = useCharmStore((s) => s.setActiveCharm);
+  const setPickerOpen = useCharmStore((s) => s.setPickerOpen);
 
   const layer = useRef(null);
   const img = useRef(null);
@@ -50,8 +52,13 @@ export default function DhristiBommai() {
   const knot = useRef(null);
   const beads = useRef([]);
   const charmRef = useRef(charm);
-  charmRef.current = charm;
   const api = useRef(null);
+
+  // Another charm has another size: redraw before the new image is painted.
+  useLayoutEffect(() => {
+    charmRef.current = charm;
+    api.current?.redraw();
+  }, [charm]);
 
   useEffect(() => {
     if (!visible) return undefined;
@@ -94,8 +101,12 @@ export default function DhristiBommai() {
       outer.current?.setAttribute("stroke-width", (4 * scale).toFixed(2));
       inner.current?.setAttribute("stroke-width", (1.5 * scale).toFixed(2));
       if (ring.current) {
-        ring.current.setAttribute("cx", anchor.x);
-        ring.current.setAttribute("cy", anchor.y + 8 * scale);
+        // Tied to the thread, so it swings with it like the beads.
+        const at = RING / rope.seg;
+        const n = Math.floor(at);
+        const [a, b] = [pts[n], pts[n + 1]];
+        ring.current.setAttribute("cx", a[0] + (b[0] - a[0]) * (at - n));
+        ring.current.setAttribute("cy", a[1] + (b[1] - a[1]) * (at - n));
         ring.current.setAttribute("r", 6 * scale);
       }
       beadNodes(rope).forEach((n, i) => {
@@ -119,7 +130,9 @@ export default function DhristiBommai() {
         const deg = (-bottomAngle(rope) * 180 * TILT) / Math.PI;
         img.current.style.width = `${w}px`;
         img.current.style.height = `${h}px`;
-        img.current.style.transform = `translate(${(kx - w / 2).toFixed(2)}px, ${ky.toFixed(2)}px) rotate(${deg.toFixed(2)}deg)`;
+        const tie = (c.anchorOffsetY ?? 0) * scale;
+        img.current.style.transformOrigin = `50% ${tie.toFixed(2)}px`;
+        img.current.style.transform = `translate(${(kx - w / 2).toFixed(2)}px, ${(ky - tie).toFixed(2)}px) rotate(${deg.toFixed(2)}deg)`;
       }
     }
 
@@ -169,12 +182,14 @@ export default function DhristiBommai() {
       layer.current.style.cursor = "grabbing";
       measure();
       const [x, y] = toLocal(e.clientX, e.clientY);
-      drag = { id: e.pointerId, target: e.currentTarget, x, y, t: e.timeStamp, vx: 0, vy: 0 };
+      drag = { id: e.pointerId, target: e.currentTarget, x, y, t: e.timeStamp, vx: 0, vy: 0, onCharm, startX: e.clientX, startY: e.clientY, moved: false };
       startDrag(rope, x, y, onCharm);
       wake();
     }
     function move(e) {
       if (!drag || e.pointerId !== drag.id) return;
+      if (!drag.moved && Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) <= TAP) return;
+      drag.moved = true;
       const [x, y] = toLocal(e.clientX, e.clientY);
       const dt = Math.max((e.timeStamp - drag.t) / 1000, 1e-3);
       drag.vx = 0.5 * drag.vx + 0.5 * ((x - drag.x) / dt);
@@ -186,9 +201,10 @@ export default function DhristiBommai() {
     function up(e) {
       if (!drag || e.pointerId !== drag.id) return;
       // Held still before letting go: drop it, don't throw it.
-      if (e.timeStamp - drag.t > 80) rope.mouseV = [0, 0];
+      if (!drag.moved || e.timeStamp - drag.t > 80) rope.mouseV = [0, 0];
       endDrag(rope);
       if (drag.target.hasPointerCapture?.(e.pointerId)) drag.target.releasePointerCapture(e.pointerId);
+      const tapped = drag.onCharm && !drag.moved && e.type === "pointerup";
       drag = null;
       layer.current.style.pointerEvents = "none";
       layer.current.style.cursor = "";
@@ -197,6 +213,7 @@ export default function DhristiBommai() {
         stop("idle");
         render();
       } else wake();
+      if (tapped) setPickerOpen(true);
     }
     // A cursor sweeping past brushes the rope (main.py apply_hover_bend).
     function brush(e) {
@@ -279,12 +296,10 @@ export default function DhristiBommai() {
       observer.disconnect();
       api.current = null;
     };
-  }, [visible]);
+  }, [visible, setPickerOpen]);
 
-  // Another charm has another size: redraw at once.
-  useEffect(() => {
-    api.current?.redraw();
-  }, [charmId]);
+  // Locking the screen or restarting takes the desktop away: start again with the picker closed.
+  useEffect(() => () => setPickerOpen(false), [setPickerOpen]);
 
   if (!visible) return null;
 
@@ -312,15 +327,26 @@ export default function DhristiBommai() {
         ref={img}
         id="dhristi-charm"
         src={charm.src}
-        alt={`${charm.name} charm`}
-        title={`${charm.name}: drag to swing, double-click for another charm`}
+        alt={`${charm.label} charm: choose another`}
+        title={`${charm.label}: drag to swing, click to choose another charm`}
+        role="button"
+        tabIndex={0}
+        aria-haspopup="dialog"
         draggable={false}
-        onDoubleClick={() => next(1)}
+        onKeyDown={(e) => {
+          if (e.key !== "Enter" && e.key !== " ") return;
+          e.preventDefault();
+          setPickerOpen(true);
+        }}
+        onError={() => {
+          console.warn(`[charm] could not load "${charm.id}" from ${new URL(charm.src, document.baseURI).href}`);
+          if (charm.id !== CHARMS[0].id) setActiveCharm(CHARMS[0].id);
+        }}
+        className="outline-none focus-visible:ring-2 focus-visible:ring-white/70 rounded-xl"
         style={{
           position: "absolute",
           left: 0,
           top: 0,
-          transformOrigin: "50% 0",
           pointerEvents: "auto",
           touchAction: "none",
           cursor: "grab",

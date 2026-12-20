@@ -1,0 +1,80 @@
+/* Neon peacock logo. Markup comes from peacock-logo.js. Lengths inside the SVG are viewBox units. */
+.pk-logo {
+  --pk-yellow: #ffe81a;
+  --pk-orange: #ff8a1f;
+  --pk-red: #ff2b66;
+  --pk-purple: #a66bff;
+  --pk-blue: #1fc8ff;
+  --pk-green: #1fff78;
+  --pk-fill: 0.8;
+  --pk-stroke: 0.3;
+  --pk-glow: 1.1px;
+  --pk-text-glow: 0 0 0.35em color-mix(in srgb, var(--pk-blue) 55%, transparent);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  cursor: pointer;
+}
+
+/* The main heading is large enough for the tube look: bright outline, dim fill. */
+h1 .pk-logo { --pk-fill: 0.32; --pk-stroke: 0.42; --pk-glow: 0.8px; gap: 0.2em; }
+
+.pk-bird { display: block; flex: none; }
+.pk-svg { display: block; width: auto; height: 100%; aspect-ratio: 35 / 22; overflow: visible; }
+
+.pk-feather {
+  color: var(--pk-c);
+  fill: currentColor;
+  fill-opacity: var(--pk-fill);
+  stroke: currentColor;
+  stroke-width: var(--pk-stroke);
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 var(--pk-glow) currentColor);
+  transform-origin: 17.4px 21.4px;
+}
+.pk-yellow { --pk-c: var(--pk-yellow); }
+.pk-orange { --pk-c: var(--pk-orange); }
+.pk-red { --pk-c: var(--pk-red); }
+.pk-purple { --pk-c: var(--pk-purple); }
+.pk-blue { --pk-c: var(--pk-blue); }
+.pk-green { --pk-c: var(--pk-green); }
+
+.pk-beak { fill: #fff; opacity: 0; }
+.pk-waves { stroke-width: 0.65; stroke-linecap: round; opacity: 0; }
+.pk-waves path:first-child { stroke: var(--pk-red); }
+.pk-waves path:last-child { stroke: var(--pk-blue); }
+
+.pk-word { display: inline-flex; text-shadow: var(--pk-text-glow); }
+.pk-ch { display: inline-block; }
+
+/* Placements */
+.nav-brand .pk-bird { height: 1.75rem; }
+#hud-logo .pk-bird { height: var(--hud-bird-h); }
+
+/* Opening: feathers fan out and flicker on like tubes, then the letters rise. */
+.pk-logo.is-intro .pk-feather { animation: pk-fan 0.75s cubic-bezier(.22, 1.3, .36, 1) calc(var(--i) * 80ms) backwards; }
+.pk-logo.is-intro .pk-ch { animation: pk-rise 0.5s cubic-bezier(.22, 1, .36, 1) calc(450ms + var(--i) * 45ms) backwards; }
+
+/* Call: the beak opens, two arcs leave it, the feathers pulse. */
+.pk-logo.is-cawing:not(.is-intro) .pk-feather { animation: pk-pulse 0.6s ease-out calc(var(--i) * 35ms); }
+.pk-logo.is-cawing .pk-beak { animation: pk-flash 0.7s ease-out; }
+.pk-logo.is-cawing .pk-waves { animation: pk-flash 0.8s ease-out; }
+
+@keyframes pk-fan {
+  0% { transform: scale(0) rotate(-35deg); opacity: 0; }
+  45% { opacity: 1; }
+  55% { opacity: 0.35; }
+  65% { opacity: 1; }
+  75% { opacity: 0.6; }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes pk-rise {
+  from { transform: translateY(0.6em); opacity: 0; }
+}
+@keyframes pk-pulse {
+  40% { transform: scale(1.06); fill-opacity: 1; }
+}
+@keyframes pk-flash {
+  0%, 100% { opacity: 0; }
+  25%, 65% { opacity: 1; }
+}

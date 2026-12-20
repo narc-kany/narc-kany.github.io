@@ -1,0 +1,95 @@
+/* The profile photo in a ring of cloud, a moon of the first planet. script.js moves it, sets --size, and puts it
+   in front of the planet or behind it. The colours here are those of the flat version; the 3D one has its own. */
+.photo-satellite {
+  --cloud-1: #115230; /* lit, middle and shaded parts of a puff */
+  --cloud-2: #09361f;
+  --cloud-3: #031a0e;
+  --cloud-rim: #39ff14;
+  --cloud-mist: #39ff14;
+  --cloud-arc: #00d9a0;
+  --cloud-shade: rgba(0, 0, 0, 0.6);
+  --cloud-halo: 0.62;
+  --bevel: rgba(0, 255, 136, 0.34);
+
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--size, 128px);
+  height: var(--size, 128px);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.photo-satellite[hidden] { display: none; }
+
+.photo-satellite.is-dragging { cursor: grabbing; }
+.photo-satellite:focus-visible { outline: 2px solid var(--neon-cyan); outline-offset: 4px; }
+
+.ca-flat { position: absolute; inset: 0; }
+.photo-satellite.is-3d .ca-flat { opacity: 0; }
+.photo-satellite canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+}
+.photo-satellite.is-3d canvas { visibility: visible; }
+
+[data-theme="light"] .photo-satellite {
+  --cloud-1: #f7fff9;
+  --cloud-2: #d5f9e5;
+  --cloud-3: #a8ecc9;
+  --cloud-rim: #fdb813;
+  --cloud-mist: #00b84c;
+  --cloud-arc: #ffd97a;
+  --cloud-shade: rgba(0, 90, 45, 0.4);
+  --cloud-halo: 0.26;
+  --bevel: rgba(255, 250, 235, 0.75);
+}
+
+.ca-layer,
+.ca-photo {
+  position: absolute;
+  inset: 0;
+}
+.ca-layer svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.photo-satellite stop { transition: stop-color 0.6s ease; }
+.ca-lit { stop-color: var(--cloud-1); }
+.ca-mid { stop-color: var(--cloud-2); }
+.ca-dark { stop-color: var(--cloud-3); }
+.ca-rim { fill: var(--cloud-rim); transition: fill 0.6s ease; }
+.ca-mist { fill: var(--cloud-mist); opacity: var(--cloud-halo); transition: fill 0.6s ease, opacity 0.6s ease; }
+.ca-arc { fill: none; stroke: var(--cloud-arc); stroke-linecap: round; transition: stroke 0.6s ease; }
+
+.ca-photo {
+  inset: 16.5%;
+  border-radius: 50%;
+  box-shadow: 0 5px 14px var(--cloud-shade);
+}
+.ca-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center top;
+}
+/* The bevel: a hair of light at the edge and shade just inside it */
+.ca-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--bevel), inset 0 0 7px 1px var(--cloud-shade);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-satellite * { transition: none !important; }
+}

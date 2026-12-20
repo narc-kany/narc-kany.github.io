@@ -1,223 +1,294 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="theme-color" content="#02040a" />
   <title>Sivanesh S | Portfolio</title>
+  <!-- Dark unless the visitor chose light (navbar.js). Set before anything is painted. -->
+  <script>try { if (localStorage.getItem("portfolio-theme") === "light") document.documentElement.dataset.theme = "light"; } catch {}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400&family=JetBrains+Mono:wght@400;700&family=Syncopate:wght@400;700&display=swap" />
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="macos-launcher.css" />
   <link rel="stylesheet" href="projects-shelf.css" />
-  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="rolling-hud.css" />
+  <link rel="stylesheet" href="peacock-logo.css" />
+  <link rel="stylesheet" href="photo-satellite.css" />
+  <link rel="stylesheet" href="light-theme.css" />
+  <link rel="icon" type="image/svg+xml" href="assets/peacock.svg" />
+  <link rel="apple-touch-icon" href="assets/peacock-180.png" />
 </head>
 <body>
 
-  <canvas id="webgl-canvas"></canvas>
+  <!-- Icons for the cards (script.js) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="icon-github" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.8a10.2 10.2 0 00-3.2 19.9c.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.6 1 1.6 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.6-1.4-2.3-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.8 0 0 .9-.3 2.8 1a9.7 9.7 0 015.2 0c2-1.3 2.8-1 2.8-1 .6 1.5.2 2.5.1 2.8.7.7 1 1.6 1 2.7 0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10.2 10.2 0 0012 1.8z"/></symbol>
+    <symbol id="icon-linkedin" viewBox="0 0 24 24" fill="currentColor"><path d="M5.2 8.7h3.3V19H5.2zM6.8 3.7a1.9 1.9 0 110 3.9 1.9 1.9 0 010-3.9zM10.6 8.7h3.1v1.4c.5-.9 1.6-1.7 3.2-1.7 3.3 0 3.9 2.1 3.9 4.9V19h-3.3v-5c0-1.3 0-2.8-1.7-2.8s-2 1.3-2 2.7V19h-3.2z"/></symbol>
+    <symbol id="icon-medium" viewBox="0 0 24 24" fill="currentColor"><ellipse cx="7" cy="12" rx="5.5" ry="5.6"/><ellipse cx="16" cy="12" rx="2.7" ry="5.2"/><ellipse cx="21.3" cy="12" rx="1" ry="4.7"/></symbol>
+    <symbol id="icon-email" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></symbol>
+    <symbol id="icon-person" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20c.8-4 3.7-6 7.5-6s6.7 2 7.5 6"/></symbol>
+    <symbol id="icon-degree" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9.5L12 5l10 4.5L12 14zM6.5 11.8V16c1.5 1.5 3.4 2.2 5.5 2.2s4-.7 5.5-2.2v-4.2M22 9.5V15"/></symbol>
+    <symbol id="icon-briefcase" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7.5" width="18" height="12" rx="2"/><path d="M8.5 7.5V5.5a1.5 1.5 0 011.5-1.5h4a1.5 1.5 0 011.5 1.5v2M3 12.5h18"/></symbol>
+    <symbol id="icon-books" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h4v15H4zM8 4.5h4v15H8zM13.2 5.8l3.8-1 3.8 14.4-3.8 1z"/></symbol>
+    <symbol id="icon-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4.5L16 4.5l3.5 3.5-11 11zM13.5 7l3.5 3.5"/></symbol>
+    <symbol id="icon-paper" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4.5 4.5V21H6zM14 3v4.5h4.5M9 12h6.5M9 16h6.5"/></symbol>
+    <symbol id="icon-signal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1.6"/><path d="M8.3 15.7a5.2 5.2 0 010-7.4M15.7 8.3a5.2 5.2 0 010 7.4M5.3 18.7a9.5 9.5 0 010-13.4M18.7 5.3a9.5 9.5 0 010 13.4"/></symbol>
+    <symbol id="icon-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></symbol>
+  </svg>
 
-<nav id="top-nav">
+  <header id="top-nav" class="site-header">
     <div class="nav-brand">
-      <button type="button" id="macos-launch" aria-label="Launch macOS Simulator" title="Launch macOS Simulator">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="2.5" y="4" width="19" height="13" rx="2" />
-          <path d="M7 8.5l2.5 2L7 12.5M12.5 13h4M9 21h6M12 17v4" />
-        </svg>
-      </button>
-      <span class="brand-name">SIVANESH</span>
+      <a class="brand-link magnetic" href="#home" aria-label="Sivanesh, back to the start">
+        <span class="pk-logo brand-name"><span class="pk-bird" data-peacock aria-hidden="true"></span><span class="pk-word">SIVANESH</span></span>
+      </a>
+      <!-- navbar.js turns the roles; without it the first one stays -->
       <div class="anim-container">
         <ul class="anim-list">
-          <li class="anim-item">GEN-AI ENGINEER</li>
-          <li class="anim-item">ML EXPERT</li>
-          <li class="anim-item">CLOUD ARCHITECT</li>
-          <li class="anim-item">PYTHON DEV</li>
+          <li class="anim-item is-on">AI Architect</li>
+          <li class="anim-item">Forward Deployed Engineer</li>
+          <li class="anim-item">Quantum Computing Enthusiast</li>
+          <li class="anim-item">AI/ML &amp; MLOps Engineer</li>
+          <li class="anim-item">XR/Spatial Computing &amp; Human-Centered AI Developers</li>
+          <li class="anim-item">AI Security Architect</li>
         </ul>
       </div>
     </div>
-    <ul class="nav-links">
-      <li><a href="#home">Home</a></li>
-      <li><a href="#education">Education</a></li>
-      <li><a href="#experience">Experience</a></li>
-      <li><a href="#projects">Projects</a></li>
-      <li><a href="#publications">Publications</a></li>
-      <li><a href="apps/index.html">Apps</a></li>
-      <li><a href="#contact">Contact</a></li>
-    </ul>
-  </nav>
 
-  <div id="hud">
-    <div id="hud-pct">000%</div>
-    <div class="progress-bar">
-      <div class="progress-fill" id="prog-fill"></div>
-    </div>
-    <div class="scene-label" id="scene-name">HOME</div>
-  </div>
+    <!-- Only in the scrolled pill: navbar.js keeps the two out of the tab order until then -->
+    <a class="nav-work nav-extra magnetic" href="#experience" data-text="WORK" aria-label="Work" aria-hidden="true" tabindex="-1"><span class="nav-work-text">WORK</span></a>
+    <a class="nav-talk nav-extra magnetic" href="#contact" aria-hidden="true" tabindex="-1"><span>LET'S TALK</span></a>
 
-  <button id="theme-toggle" aria-label="Toggle light/dark mode">
-    <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-      <circle cx="12" cy="12" r="4" />
-      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
-    </svg>
-    <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-      <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z" />
-    </svg>
-  </button>
-
-  <div id="scene-strip">
-    <div class="scene-dot active"></div>
-    <div class="scene-dot"></div>
-    <div class="scene-dot"></div>
-    <div class="scene-dot"></div>
-    <div class="scene-dot"></div>
-    <div class="scene-dot"></div>
-  </div>
-
-  <div id="scroll-container">
-    <section id="home">
-      <div class="text-card home-card">
-        <div class="tag">Profile Overview</div>
-        <h1>SIVANESH<br>S</h1>
-        <p class="body-text">
-          Senior AI Engineer with 7+ years of experience delivering enterprise-scale AI solutions, with a primary focus on Agentic AI, autonomous systems, and intelligent process orchestration. I design and deploy AI agents that can reason, plan, collaborate, and act across complex business environments, enabling organizations to automate high-value cognitive workflows and accelerate decision-making. My expertise spans multi-agent architectures, LLM-powered systems, AI orchestration frameworks, cloud-native platforms, and production-grade machine learning. I have successfully led the development of scalable AI solutions across healthcare, insurance, and financial services, transforming traditional automation into adaptive, goal-driven intelligent systems that deliver measurable business impact.
-          <br><br>
-          I earned my M.Tech in Artificial Intelligence and Machine Learning from BITS Pilani, specializing in Natural Language Processing and Generative AI. My academic research and professional experience have shaped a deep expertise in developing intelligent, autonomous AI systems that transform enterprise operations through advanced language understanding, reasoning, and workflow orchestration.
-        </p>
-        
-        <div class="stat-row">
-          <div class="stat">
-            <span class="stat-num">7+</span>
-            <span class="stat-label">Years Exp.</span>
-          </div>
-          <div class="stat">
-            <span class="stat-num">AI/ML</span>
-            <span class="stat-label">Architecture</span>
-          </div>
-        </div>
-
-        <a class="cta" href="#education">
-          Explore
-          <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5">
-            <path d="M1 6h10M6 1l5 5-5 5" />
+    <div class="nav-actions">
+      <div class="sparkle-button magnetic">
+        <button type="button" id="macos-launch" aria-label="Open macOS Desktop" title="Open macOS Desktop">
+          <span class="spark"></span>
+          <span class="backdrop"></span>
+          <svg class="macos-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2.5" y="4" width="19" height="13" rx="2" />
+            <path d="M7 8.5l2.5 2L7 12.5M12.5 13h4M9 21h6M12 17v4" />
           </svg>
-        </a>
+        </button>
+        <div class="bodydrop"></div>
+        <span aria-hidden="true" class="particle-pen">
+            <svg class="particle" viewBox="0 0 24 24" fill="none"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>
+            <svg class="particle" viewBox="0 0 24 24" fill="none"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>
+            <svg class="particle" viewBox="0 0 24 24" fill="none"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>
+            <svg class="particle" viewBox="0 0 24 24" fill="none"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>
+            <svg class="particle" viewBox="0 0 24 24" fill="none"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>
+            <svg class="particle" viewBox="0 0 24 24" fill="none"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>
+            <svg class="particle" viewBox="0 0 24 24" fill="none"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>
+            <svg class="particle" viewBox="0 0 24 24" fill="none"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>
+            <svg class="particle" viewBox="0 0 24 24" fill="none"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>
+            <svg class="particle" viewBox="0 0 24 24" fill="none"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>
+            <svg class="particle" viewBox="0 0 24 24" fill="none"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>
+            <svg class="particle" viewBox="0 0 24 24" fill="none"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>
+        </span>
       </div>
-    </section>
+    </div>
+  </header>
 
-    <section id="education">
-      <div class="text-card right">
-        <div class="h-line"></div>
-        <div class="tag">01 — Academic Journey</div>
-        <h2>EDUCATION</h2>
-        
-        <div class="body-text">
-          <div class="edu-block">
-            <div class="edu-header">
-              <h3 class="edu-inst">BITS Pilani</h3>
-              <div class="edu-degree">Master of Technology (MTech)</div>
-              <div class="edu-major">Artificial Intelligence and Machine Learning</div>
-              <div class="edu-date">2023 - 2025</div>
-              <div class="expand-icon">+</div>
-            </div>
-            <div class="edu-details">
-              <ul class="accomplishment-list">
-                <li>Published 2 research papers in highly-regarded international journals.</li>
-                <li>Served as a Student Coordinator, driving advanced research activities and academic initiatives.</li>
-                <li>Founded and actively manage <a href="https://medium.com/latent-space" target="_blank" style="color: var(--accent); text-decoration: none;">Latent Space</a>, a dedicated publication house on Medium focused on AI & ML insights.</li>
-                <li>Conducted rigorous coursework experiments focusing on Quantum-Enhanced architectures and scalable LLM fine-tuning.</li>
-              </ul>
-            </div>
+  <main class="space-viewport" id="spaceViewport" aria-label="Interactive 3D solar system portfolio">
+    <div class="nebula-layer" id="nebulaLayer" aria-hidden="true"></div>
+    <div class="sky-layer" id="skyLayer" aria-hidden="true"></div>
+    <canvas class="layer-canvas star-canvas" id="starCanvas" aria-hidden="true"></canvas>
+    <div class="vignette-layer" aria-hidden="true"></div>
+    <canvas class="layer-canvas orbit-back-canvas" id="orbitBackCanvas" aria-hidden="true"></canvas>
+    <canvas class="layer-canvas planet-canvas" id="planetCanvas" aria-hidden="true"></canvas>
+    <canvas class="layer-canvas orbit-front-canvas" id="orbitFrontCanvas" aria-hidden="true"></canvas>
+    <!-- The profile photo, a moon of the first planet: photo-satellite.js draws it, script.js moves it -->
+    <button type="button" class="photo-satellite" id="photoSatellite" aria-label="Photo of Sivanesh S in orbit. Drag it or use the arrow keys to move it round the planet; press it to spin it." hidden></button>
+    <canvas class="layer-canvas fg-canvas" id="fgDustCanvas" aria-hidden="true"></canvas>
+
+    <!-- script.js fills the world with the planets' outlined titles and Orb glass cards -->
+    <div class="viewport-3d" id="viewport3d">
+      <div class="world" id="world"></div>
+    </div>
+
+    <!-- Galileo spacecraft beside Mars to Uranus: galileo-button.js draws it, script.js flies and labels it -->
+    <button type="button" id="galileo" class="galileo-btn magnetic" aria-haspopup="dialog" aria-label="Open Projects Bookshelf" hidden></button>
+
+    <nav class="dot-nav" id="dotNav" aria-label="Select planet section"></nav>
+
+    <button type="button" id="theme-switch" class="theme-switch magnetic" role="switch" aria-checked="false" aria-label="Toggle solar light theme">
+      <span class="ts-rail" aria-hidden="true"></span>
+      <span class="ts-thumb" aria-hidden="true">
+        <svg class="ts-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.8"/><path d="M12 1.6v2.6M12 19.8v2.6M1.6 12h2.6M19.8 12h2.6M4.65 4.65l1.85 1.85M17.5 17.5l1.85 1.85M4.65 19.35l1.85-1.85M17.5 6.5l1.85-1.85"/></svg>
+        <svg class="ts-moon" viewBox="0 0 24 24"><path d="M15.2 2.6a9.6 9.6 0 106.2 13.9A8.4 8.4 0 0115.2 2.6z"/></svg>
+      </span>
+      <span class="ts-tip" aria-hidden="true"></span>
+    </button>
+
+    <div class="scroll-cue" id="scrollCue" aria-hidden="true">
+      <span class="scroll-mouse"></span>
+      <span class="scroll-chevron"></span>
+    </div>
+  </main>
+
+  <!-- Text between sync comments comes from macos-src/src/data/portfolio.js: edit it there, then run
+       npm --prefix macos-src run sync -->
+  <!-- Full sections, opened with OPEN on a card. The two shelves also open from the spacecraft. -->
+  <section id="panel-profile" class="panel" data-planet="0" role="dialog" aria-labelledby="panel-profile-title" hidden>
+    <button type="button" class="panel-close">Close</button>
+    <div class="panel-sheet">
+      <h2 id="panel-profile-title" class="panel-title">Profile Overview</h2>
+      <div class="card-body">
+        <!-- sync:profile -->
+        <p class="role-line">Senior AI Engineer · EXL Service · Chennai, Tamil Nadu, India</p>
+        <p>Senior AI Engineer with <span class="years">8+</span> years of experience delivering enterprise-scale AI solutions, with a primary focus on Agentic AI, autonomous systems, and intelligent process orchestration. I design and deploy AI agents that can reason, plan, collaborate, and act across complex business environments, enabling organizations to automate high-value cognitive workflows and accelerate decision-making. My expertise spans multi-agent architectures, LLM-powered systems, AI orchestration frameworks, cloud-native platforms, and production-grade machine learning. I have successfully led the development of scalable AI solutions across healthcare, insurance, and financial services, transforming traditional automation into adaptive, goal-driven intelligent systems that deliver measurable business impact.</p>
+        <p>I earned my M.Tech in Artificial Intelligence and Machine Learning from BITS Pilani, specializing in Natural Language Processing and Generative AI. My academic research and professional experience have shaped a deep expertise in developing intelligent, autonomous AI systems that transform enterprise operations through advanced language understanding, reasoning, and workflow orchestration.</p>
+        <p>First-principles skeptic and deterministic systems architect. Replacing probabilistic LLM guesswork with deterministic DAGs, strict schemas and evaluation rubrics. AI Engineer by profession and professional bug creator by accident.</p>
+        <div class="stat-row">
+          <div class="stat"><span class="stat-num"><span class="years">8+</span></span><span class="stat-label">Years Exp.</span></div>
+          <div class="stat"><span class="stat-num">AI/ML</span><span class="stat-label">Architecture</span></div>
+        </div>
+        <h3 class="sub-title">Specialisations</h3>
+        <ul class="fact-list">
+          <li><strong>Agentic AI</strong> LangChain, LangGraph, Multi-agent systems, MCP tool calling, Google ADK, RAG</li>
+          <li><strong>LLMs &amp; NLP</strong> OpenAI on Azure AI Studio, Gemini, BioGPT, ChemBERTa, NER, Fine-tuning</li>
+          <li><strong>ML &amp; Research</strong> PyTorch, PennyLane, RDKit, Quantum ML, Diffusion models</li>
+          <li><strong>Data &amp; Cloud</strong> PostgreSQL, AWS S3, GCP, Azure, FAISS, Azure Cognitive Search</li>
+          <li><strong>Automation</strong> Automation Anywhere A360, IQ Bots, Pega v7.x/v8.x, Pega Robotics, Selenium</li>
+          <li><strong>Languages</strong> Python, JavaScript, SQL, REST, SOAP</li>
+        </ul>
+        <h3 class="sub-title">Core stack</h3>
+        <ul class="chip-list"><li>Python</li><li>TypeScript</li><li>Next.js</li><li>FastAPI</li><li>LangGraph</li><li>MCP</li><li>System-1 Routing (Jev)</li><li>AWS (S3, Textract)</li><li>GCP</li><li>Azure OpenAI</li><li>PostgreSQL</li><li>Qdrant</li><li>Neo4j</li><li>LanceDB</li><li>PennyLane</li><li>Docker</li></ul>
+        <!-- /sync:profile -->
+        <a class="cta" href="#education">Explore <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="panel-education" class="panel" data-planet="1" role="dialog" aria-labelledby="panel-education-title" hidden>
+    <button type="button" class="panel-close">Close</button>
+    <div class="panel-sheet">
+      <h2 id="panel-education-title" class="panel-title">Education</h2>
+      <div class="card-body">
+        <!-- sync:education -->
+        <div class="edu-block">
+          <div class="edu-header">
+            <h3 class="edu-inst">BITS Pilani</h3>
+            <div class="edu-degree">Master of Technology (MTech)</div>
+            <div class="edu-major">Artificial Intelligence and Machine Learning</div>
+            <div class="edu-date">2023 - 2025</div>
+            <div class="expand-icon">+</div>
           </div>
-
-          <div class="edu-block">
-            <div class="edu-header">
-              <h3 class="edu-inst">Anna University</h3>
-              <div class="edu-degree">Bachelor of Engineering (BE)</div>
-              <div class="edu-major">Electrical and Electronics Engineering</div>
-              <div class="edu-date">2014 - 2018</div>
-              <div class="expand-icon">+</div>
-            </div>
-            <div class="edu-details">
-              <ul class="accomplishment-list">
-                <li>Core contributor to the eBAJA SAEINDIA team, designing and developing electric all-terrain vehicles.</li>
-                <li>Achieved official certification and worked as a Pega Senior System Architect, delivering production-ready enterprise solutions.</li>
-                <li>Hosted "Impulse", a highly successful National Level Technical Symposium for the Electrical and Electronics Engineering department.</li>
-                <li>Secured 1st Prize at the Quality Circle Forum of India (QCFI) competition for operational excellence and innovation.</li>
-                <li>Pioneered early foundational projects in intelligent automation and RPA ecosystems.</li>
-              </ul>
-            </div>
+          <div class="edu-details">
+            <ul class="accomplishment-list">
+              <li>Published 2 research papers in highly-regarded international journals.</li>
+              <li>Served as a Student Coordinator, driving advanced research activities and academic initiatives.</li>
+              <li>Founded and actively manage <a href="https://medium.com/latent-space" target="_blank" rel="noopener noreferrer">Latent Space</a>, a dedicated publication house on Medium focused on AI &amp; ML insights.</li>
+              <li>Conducted rigorous coursework experiments focusing on Quantum-Enhanced architectures and scalable LLM fine-tuning.</li>
+            </ul>
           </div>
         </div>
-
-      </div>
-    </section>
-
-    <section id="experience">
-      <div class="text-card">
-        <div class="h-line"></div>
-        <div class="tag">02 — Professional Track</div>
-        <h2>EXPERIENCE</h2>
-        
-        <div class="body-text">
-          <div class="exp-block">
-            <div class="exp-header">
-              <h3 class="exp-company">EXL</h3>
-              <div class="exp-role">Senior Machine Learning Engineer</div>
-              <div class="exp-date">March 2022 - Present</div>
-              <div class="expand-icon">+</div>
-            </div>
-            <div class="exp-details">
-              <ul class="accomplishment-list">
-                <li><strong>Agentic AI & Orchestration:</strong> Architected and deployed LangChain-powered autonomous agents equipped with modular tools, memory routing, and dynamic retrieval strategies to automate complex, multi-step cognitive workflows.</li>
-                <li>Spearheaded LLM-driven document automation pipelines using OpenAI models on Azure AI Studio, drastically enhancing intelligent summarization and data extraction.</li>
-                <li>Engineered scalable vector-augmented RAG systems using FAISS and Azure Cognitive Search to maximize response precision and lower inference latency.</li>
-                <li>Designed and fine-tuned Transformer architectures (BioGPT, ChemBERTa) for specialized NER and semantic matching.</li>
-                <li>Drove internal research on quantum-classical hybrid sequence models (Pennylane + PyTorch) for precision medicine.</li>
-              </ul>
-            </div>
+        <div class="edu-block">
+          <div class="edu-header">
+            <h3 class="edu-inst">Anna University</h3>
+            <div class="edu-degree">Bachelor of Engineering (BE)</div>
+            <div class="edu-major">Electrical and Electronics Engineering</div>
+            <div class="edu-date">2014 - 2018</div>
+            <div class="expand-icon">+</div>
           </div>
-
-          <div class="exp-block">
-            <div class="exp-header">
-              <h3 class="exp-company">TTEC</h3>
-              <div class="exp-role">Senior Software Developer</div>
-              <div class="exp-date">January 2019 - March 2022</div>
-              <div class="expand-icon">+</div>
-            </div>
-            <div class="exp-details">
-              <ul class="accomplishment-list">
-                <li>Designed and implemented enterprise-grade RPA solutions using Automation Anywhere A360 across finance, healthcare, and telecom domains.</li>
-                <li>Developed and fine-tuned IQ Bots for intelligent document processing, automating extraction from semi-structured data with high STP accuracy.</li>
-                <li>Acted as an RPA technology SME, conducting training workshops, delivering high-impact PoCs, and driving automation opportunity assessments.</li>
-              </ul>
-            </div>
-          </div>
-
-          <div class="exp-block">
-            <div class="exp-header">
-              <h3 class="exp-company">Serendebyte Inc.</h3>
-              <div class="exp-role">Software Developer</div>
-              <div class="exp-date">June 2018 - January 2019</div>
-              <div class="expand-icon">+</div>
-            </div>
-            <div class="exp-details">
-              <ul class="accomplishment-list">
-                <li>Developed intelligent automation solutions using Pega v7.x/v8.x and Pega Robotics within agile SDLC environments.</li>
-                <li>Engineered custom JavaScript modules and integration connectors (REST, SOAP, SQL) to enhance UI behaviors and data integrity.</li>
-              </ul>
-            </div>
+          <div class="edu-details">
+            <ul class="accomplishment-list">
+              <li>Core contributor to the eBAJA SAEINDIA team, designing and developing electric all-terrain vehicles.</li>
+              <li>Achieved official certification and worked as a Pega Senior System Architect, delivering production-ready enterprise solutions.</li>
+              <li>Hosted &quot;Impulse&quot;, a highly successful National Level Technical Symposium for the Electrical and Electronics Engineering department.</li>
+              <li>Secured 1st Prize at the Quality Circle Forum of India (QCFI) competition for operational excellence and innovation.</li>
+              <li>Pioneered early foundational projects in intelligent automation and RPA ecosystems.</li>
+            </ul>
           </div>
         </div>
+        <h3 class="sub-title">Capstone</h3>
+        <ul class="fact-list">
+          <li><strong>Bhogar</strong> Hybrid Quantum ML API, M.Tech. capstone at BITS Pilani, published in IRJET.</li>
+        </ul>
+        <h3 class="sub-title">Certifications</h3>
+        <ul class="fact-list">
+          <li><strong>IIT Roorkee</strong> AI / Deep Learning certification</li>
+          <li><strong>ADaSci</strong> Generative AI tracks</li>
+        </ul>
+        <!-- /sync:education -->
       </div>
-    </section>
+    </div>
+  </section>
 
+  <section id="panel-experience" class="panel" data-planet="2" role="dialog" aria-labelledby="panel-experience-title" hidden>
+    <button type="button" class="panel-close">Close</button>
+    <div class="panel-sheet">
+      <h2 id="panel-experience-title" class="panel-title">Experience</h2>
+      <div class="card-body">
+        <!-- sync:experience -->
+        <div class="exp-block">
+          <div class="exp-header">
+            <h3 class="exp-company">EXL</h3>
+            <div class="exp-role">Senior Machine Learning Engineer</div>
+            <div class="exp-date">March 2022 - Present</div>
+            <div class="expand-icon">+</div>
+          </div>
+          <div class="exp-details">
+            <ul class="accomplishment-list">
+              <li><strong>Agentic AI &amp; Orchestration:</strong> Architected and deployed LangChain-powered autonomous agents equipped with modular tools, memory routing, and dynamic retrieval strategies to automate complex, multi-step cognitive workflows.</li>
+              <li>Spearheaded LLM-driven document automation pipelines using OpenAI models on Azure AI Studio, drastically enhancing intelligent summarization and data extraction.</li>
+              <li>Engineered scalable vector-augmented RAG systems using FAISS and Azure Cognitive Search to maximize response precision and lower inference latency.</li>
+              <li>Designed and fine-tuned Transformer architectures (BioGPT, ChemBERTa) for specialized NER and semantic matching.</li>
+              <li>Drove internal research on quantum-classical hybrid sequence models (Pennylane + PyTorch) for precision medicine.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="exp-block">
+          <div class="exp-header">
+            <h3 class="exp-company">TTEC</h3>
+            <div class="exp-role">Senior Software Developer</div>
+            <div class="exp-date">January 2019 - March 2022</div>
+            <div class="expand-icon">+</div>
+          </div>
+          <div class="exp-details">
+            <ul class="accomplishment-list">
+              <li>Designed and implemented enterprise-grade RPA solutions using Automation Anywhere A360 across finance, healthcare, and telecom domains.</li>
+              <li>Developed and fine-tuned IQ Bots for intelligent document processing, automating extraction from semi-structured data with high STP accuracy.</li>
+              <li>Acted as an RPA technology SME, conducting training workshops, delivering high-impact PoCs, and driving automation opportunity assessments.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="exp-block">
+          <div class="exp-header">
+            <h3 class="exp-company">Serendebyte Inc.</h3>
+            <div class="exp-role">Software Developer</div>
+            <div class="exp-date">June 2018 - January 2019</div>
+            <div class="expand-icon">+</div>
+          </div>
+          <div class="exp-details">
+            <ul class="accomplishment-list">
+              <li>Developed intelligent automation solutions using Pega v7.x/v8.x and Pega Robotics within agile SDLC environments.</li>
+              <li>Engineered custom JavaScript modules and integration connectors (REST, SOAP, SQL) to enhance UI behaviors and data integrity.</li>
+            </ul>
+          </div>
+        </div>
+        <h3 class="sub-title">Systems architected at EXL Service</h3>
+        <ul class="fact-list">
+          <li><strong>Jev System-1</strong> System-1 decision routing: every request is classified and sent to the right skill, tool or model before any expensive reasoning runs.</li>
+          <li><strong>Skill Studio &amp; Portal</strong> Cognitive skill authoring and governance, scored by automated LLM-as-a-Judge rubrics.</li>
+          <li><strong>Sentinel AI</strong> Real-time CCTV spatiotemporal anomaly detection, taken to production.</li>
+          <li><strong>ARB GenAI</strong> Enterprise GenAI delivery at EXL Service.</li>
+          <li><strong>Enterprise multi-agent pipelines</strong> Multi-agent pipelines across AWS, GCP, Azure and PostgreSQL, reached through governed MCP tool calls.</li>
+        </ul>
+        <!-- /sync:experience -->
+      </div>
+    </div>
+  </section>
+
+  <div id="shelf-projects" class="panel panel-shelf" role="dialog" aria-labelledby="bs-heading" hidden>
+    <button type="button" class="panel-close">Close</button>
     <section id="projects" class="bs-section" aria-labelledby="bs-heading">
-      <div class="projects-header bs-head">
-        <div class="tag">03 — Key Builds</div>
+      <div class="bs-head">
+        <div class="bs-kicker bs-lbl">Key Builds</div>
         <h2 id="bs-heading">PROJECTS</h2>
       </div>
 
       <div class="bs-measure" aria-hidden="true"></div>
-
-      <div class="bs-tabs" role="group" aria-label="Project categories">
-        <div class="bs-tab-ind" aria-hidden="true"></div>
-      </div>
 
       <div class="bs-shelf-wrap">
         <div class="bs-shelf" aria-hidden="true">
@@ -240,113 +311,118 @@
           <span>Open</span>
         </button>
       </div>
-
-      <div class="bs-grain" aria-hidden="true"></div>
     </section>
-
-    <section id="publications">
-      <div class="text-card right">
-        <div class="h-line"></div>
-        <div class="tag">04 — Research</div>
-        <h2>PUBLICATIONS</h2>
-        
-        <div class="body-text">
-          <!-- Publication 1: Bhogar -->
-          <div class="pub-block">
-            <div class="pub-header">
-              <h3 class="pub-title">Bhogar: Quantum-Enhanced AI</h3>
-              <div class="pub-venue">IRJET - Volume 12, Issue 08</div>
-              <div class="expand-icon">+</div>
-            </div>
-            <div class="pub-details">
-              <div class="abstract-content">
-                <p><strong>Abstract:</strong> The confluence of quantum computing with artificial intelligence (AI) represents a paradigm change in computational drug discovery and precision medicine. This work investigates a hybrid approach that integrates Quantum Enhanced Machine Learning (QEML) with Transformer based Large Language Models (LLMs) to bypass the computational issues that are typically faced by conventional approaches to molecular modelling, drug target prediction, and patient stratification. The curse of dimensionality, non-linear feature spaces, and exponential cost of simulating molecular interactions afflict traditional ML pipelines.</p>
-                <a href="https://www.irjet.net/archives/V12/i8/IRJET-V12I849.pdf" target="_blank" class="pub-link">Read Full Paper ↗</a>
-              </div>
-            </div>
-          </div>
-
-          <!-- Publication 2: PAS-FDR Framework -->
-          <div class="pub-block">
-            <div class="pub-header">
-              <h3 class="pub-title">A Multidimensional Framework for Resilient Data Infrastructure</h3>
-              <div class="pub-venue">Latent Space (Medium)</div>
-              <div class="expand-icon">+</div>
-            </div>
-            <div class="pub-details">
-              <div class="abstract-content">
-                <p><strong>Abstract:</strong> The architecture is built on a Modular Multi-Agent Ensemble, mirroring the "holistic view" of infrastructure described in the publication.</p>
-                <ul class="accomplishment-list" style="margin-top: 0.8rem;">
-                  <li><strong>Classifier Agent:</strong> Maps natural language project descriptions to the 21 CODATA activity categories (A–U), ensuring that "invisible" costs like N. Housing or R. Funding Acquisition are accounted for.</li>
-                  <li><strong>Funding Expert Agent:</strong> Utilizes a logic-driven matrix to cross-reference identified activities against nine financing sources (e.g., Project Grants, User Fees, Institutional Funding).</li>
-                  <li><strong>Compliance & Risk Agent:</strong> Performs a "stress test" on the proposed model, identifying economic paradoxes like the Prisoner's Dilemma or legal hurdles like EU Database Law.</li>
-                </ul>
-                <a href="https://medium.com/@sivanesh.developer69/a-multidimensional-framework-for-resilient-data-infrastructure-d047615fa3a1" target="_blank" class="pub-link">Read on Medium ↗</a>
-              </div>
-            </div>
-          </div>
-        </div>
-
-      </div>
-    </section>
-
-    <section id="contact">
-      <div class="text-card center">
-        <div class="h-line"></div>
-        <div class="tag">05 — Get in Touch</div>
-        <h2>CONTACT</h2>
-        <p class="body-text">
-          I believe in open collaboration, research-backed innovation, and AI that resonates with the complexities of the real world. The future lies not in systems that simply automate tasks, but in systems that understand context, augment human potential, and create lasting impact.
-        </p>
-
-        <!-- Social Links (Centered and Responsive) -->
-        <div class="stat-row" style="justify-content: center; margin-bottom: 1rem;">
-          <div class="stat">
-            <a href="mailto:sivanesh.developer69@gmail.com" class="stat-num" style="font-size:1.4rem; text-decoration:none;">EMAIL</a>
-          </div>
-          <div class="stat">
-            <a href="https://github.com/narc-kany" target="_blank" class="stat-num" style="font-size:1.4rem; text-decoration:none;">GITHUB</a>
-          </div>
-          <div class="stat">
-            <a href="https://www.linkedin.com/in/sivaneshs" target="_blank" class="stat-num" style="font-size:1.4rem; text-decoration:none;">LINKEDIN</a>
-          </div>
-          <div class="stat">
-            <a href="https://medium.com/latent-space" target="_blank" class="stat-num" style="font-size:1.4rem; text-decoration:none;">MEDIUM</a>
-          </div>
-          <div class="stat">
-            <a href="https://www.instagram.com/quantum_tachyon/" target="_blank" class="stat-num" style="font-size:1.4rem; text-decoration:none;">INSTAGRAM</a>
-          </div>
-        </div>
-
-        <!-- Buttons Container -->
-        <div style="display: flex; gap: 1.5rem; justify-content: center; flex-wrap: wrap;">
-          
-          <!-- Download Resume Button -->
-          <!-- Make sure to place your resume PDF inside the assets folder! -->
-          <a class="cta" href="./assets/Sivanesh - AIML Engineer.pdf" download="Sivanesh_S_Resume.pdf">
-            Download Resume
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width: 0.85rem; height: 0.85rem;">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />
-            </svg>
-          </a>
-
-          <!-- Apps (the top nav is hidden on phones) -->
-          <a class="cta" href="apps/index.html">Apps</a>
-
-          <!-- Back to Top Button -->
-          <a class="cta" href="#home">
-            Back to Top
-            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5">
-              <path d="M1 6h10M6 1l5 5-5 5" />
-            </svg>
-          </a>
-
-        </div>
-      </div>
-    </section>    
   </div>
 
-  <!-- Project detail sheet (opened from the Projects shelf) -->
+  <div id="shelf-blogs" class="panel panel-shelf" role="dialog" aria-labelledby="bs-blogs-heading" hidden>
+    <button type="button" class="panel-close">Close</button>
+    <section id="blogs" class="bs-section" aria-labelledby="bs-blogs-heading">
+      <div class="bs-head">
+        <div class="bs-kicker bs-lbl">Writing</div>
+        <h2 id="bs-blogs-heading">BLOGS</h2>
+      </div>
+
+      <div class="bs-measure" aria-hidden="true"></div>
+
+      <div class="bs-shelf-wrap">
+        <div class="bs-shelf" aria-hidden="true">
+          <div class="bs-stage"></div>
+        </div>
+        <button type="button" class="bs-arrow bs-prev" aria-label="Previous article">
+          <svg width="18" height="10" viewBox="0 0 18 10" fill="none" aria-hidden="true"><path d="M5 1L1 5L5 9M1 5H17" stroke="currentColor" stroke-width="1.2" stroke-linecap="square" /></svg>
+        </button>
+        <button type="button" class="bs-arrow bs-next" aria-label="Next article">
+          <svg width="18" height="10" viewBox="0 0 18 10" fill="none" aria-hidden="true"><path d="M13 1L17 5L13 9M17 5H1" stroke="currentColor" stroke-width="1.2" stroke-linecap="square" /></svg>
+        </button>
+      </div>
+
+      <div class="bs-caption" aria-live="polite">
+        <div class="bs-cap-line bs-cap-title"></div>
+        <div class="bs-cap-line bs-cap-sub bs-lbl"></div>
+        <div class="bs-cap-line bs-cap-year bs-lbl"></div>
+        <button type="button" class="bs-open bs-lbl">
+          <svg width="8" height="9" viewBox="0 0 8 9" aria-hidden="true"><polygon points="0,0.5 8,4.5 0,8.5" fill="currentColor" /></svg>
+          <span>Open</span>
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <section id="panel-publications" class="panel" data-planet="7" role="dialog" aria-labelledby="panel-publications-title" hidden>
+    <button type="button" class="panel-close">Close</button>
+    <div class="panel-sheet">
+      <h2 id="panel-publications-title" class="panel-title">Publications</h2>
+      <div class="card-body">
+        <div class="pub-block">
+          <div class="pub-header">
+            <h3 class="pub-title">Bhogar: Quantum-Enhanced AI</h3>
+            <div class="pub-venue">IRJET - Volume 12, Issue 08</div>
+            <div class="expand-icon">+</div>
+          </div>
+          <div class="pub-details">
+            <div class="abstract-content">
+              <p><strong>Abstract:</strong> The confluence of quantum computing with artificial intelligence (AI) represents a paradigm change in computational drug discovery and precision medicine. This work investigates a hybrid approach that integrates Quantum Enhanced Machine Learning (QEML) with Transformer based Large Language Models (LLMs) to bypass the computational issues that are typically faced by conventional approaches to molecular modelling, drug target prediction, and patient stratification. The curse of dimensionality, non-linear feature spaces, and exponential cost of simulating molecular interactions afflict traditional ML pipelines.</p>
+              <a href="https://www.irjet.net/archives/V12/i8/IRJET-V12I849.pdf" target="_blank" rel="noopener noreferrer" class="pub-link">Read Full Paper ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="pub-block">
+          <div class="pub-header">
+            <h3 class="pub-title">A Multidimensional Framework for Resilient Data Infrastructure</h3>
+            <div class="pub-venue">Latent Space (Medium)</div>
+            <div class="expand-icon">+</div>
+          </div>
+          <div class="pub-details">
+            <div class="abstract-content">
+              <p><strong>Abstract:</strong> The architecture is built on a Modular Multi-Agent Ensemble, mirroring the "holistic view" of infrastructure described in the publication.</p>
+              <ul class="accomplishment-list">
+                <li><strong>Classifier Agent:</strong> Maps natural language project descriptions to the 21 CODATA activity categories (A–U), ensuring that "invisible" costs like N. Housing or R. Funding Acquisition are accounted for.</li>
+                <li><strong>Funding Expert Agent:</strong> Utilizes a logic-driven matrix to cross-reference identified activities against nine financing sources (e.g., Project Grants, User Fees, Institutional Funding).</li>
+                <li><strong>Compliance & Risk Agent:</strong> Performs a "stress test" on the proposed model, identifying economic paradoxes like the Prisoner's Dilemma or legal hurdles like EU Database Law.</li>
+              </ul>
+              <a href="https://medium.com/@sivanesh.developer69/a-multidimensional-framework-for-resilient-data-infrastructure-d047615fa3a1" target="_blank" rel="noopener noreferrer" class="pub-link">Read on Medium ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- sync:patent -->
+        <h3 class="sub-title">Patent</h3>
+        <ul class="fact-list">
+          <li><strong>U.S. Track 1 non-provisional patent</strong> Named inventor</li>
+        </ul>
+        <!-- /sync:patent -->
+      </div>
+    </div>
+  </section>
+
+  <section id="panel-contact" class="panel" data-planet="8" role="dialog" aria-labelledby="panel-contact-title" hidden>
+    <button type="button" class="panel-close">Close</button>
+    <div class="panel-sheet">
+      <h2 id="panel-contact-title" class="panel-title">Contact</h2>
+      <div class="card-body">
+        <!-- sync:contact -->
+        <p>I believe in open collaboration, research-backed innovation, and AI that resonates with the complexities of the real world. The future lies not in systems that simply automate tasks, but in systems that understand context, augment human potential, and create lasting impact.</p>
+        <p class="role-line">Available for AI Architecture &amp; Senior MLE chats · Chennai, Tamil Nadu, India (IST, UTC+5:30)</p>
+        <div class="contact-links">
+          <a class="contact-link" href="mailto:sivanesh.developer69@gmail.com">EMAIL <span>sivanesh.developer69@gmail.com</span></a>
+          <a class="contact-link" href="https://github.com/narc-kany" target="_blank" rel="noopener noreferrer">GITHUB <span>narc-kany</span></a>
+          <a class="contact-link" href="https://www.linkedin.com/in/sivaneshs" target="_blank" rel="noopener noreferrer">LINKEDIN <span>sivaneshs</span></a>
+          <a class="contact-link" href="https://medium.com/@sivanesh.developer69" target="_blank" rel="noopener noreferrer">MEDIUM <span>@sivanesh.developer69</span></a>
+          <a class="contact-link" href="https://medium.com/latent-space" target="_blank" rel="noopener noreferrer">LATENT SPACE <span>latent-space</span></a>
+          <a class="contact-link" href="https://www.instagram.com/quantum_tachyon/" target="_blank" rel="noopener noreferrer">INSTAGRAM <span>quantum_tachyon</span></a>
+        </div>
+        <div class="cta-row">
+          <a class="cta" href="./assets/Sivanesh - AIML Engineer.pdf" download="Sivanesh_S_Resume.pdf">Download Resume <span aria-hidden="true">↓</span></a>
+          <a class="cta" href="apps/index.html">Apps</a>
+          <a class="cta" href="#home">Back to Top <span aria-hidden="true">↑</span></a>
+        </div>
+        <!-- /sync:contact -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Detail sheet (opened from the Projects and Blogs shelves) -->
   <div class="bs-detail" role="dialog" aria-modal="true" aria-labelledby="bs-detail-title" aria-hidden="true" data-state="closed">
     <button type="button" class="bs-close bs-lbl">Close</button>
     <div class="bs-detail-info">
@@ -354,6 +430,7 @@
       <div class="bs-d-mask"><h3 id="bs-detail-title" class="bs-d-rise bs-d-title"></h3></div>
       <div class="bs-d-mask"><div class="bs-d-rise bs-d-meta bs-lbl"></div></div>
       <div class="bs-d-mask"><p class="bs-d-rise bs-d-synopsis"></p></div>
+      <div class="bs-d-mask"><ul class="bs-d-rise bs-d-tags chip-list" aria-label="Stack"></ul></div>
       <div class="bs-d-mask"><p class="bs-d-rise bs-d-credit"></p></div>
       <div class="bs-d-mask"><div class="bs-d-rise bs-d-links"></div></div>
     </div>
@@ -404,8 +481,51 @@
     <div class="bs-cursor-label">OPEN</div>
   </div>
 
+  <!-- Rolling updates bar: filled from blogs-data.js and projects-data.js by rolling-hud.js -->
+  <button id="hud-reopen-btn" class="hud-reopen-btn" type="button" aria-controls="portfolio-hud" hidden>
+    <span class="hud-dot" aria-hidden="true"></span>
+    LIVE UPDATES
+  </button>
+
+  <aside id="portfolio-hud" class="portfolio-hud is-hidden" aria-label="Latest projects and blog updates" inert>
+    <button id="hud-close-btn" class="hud-close-btn" type="button" aria-label="Minimize updates bar" title="Minimize">&minus;</button>
+
+    <div class="hud-main">
+      <div class="hud-logo-area" aria-hidden="true">
+        <span id="hud-logo" class="pk-logo"><span class="pk-bird" data-peacock aria-hidden="true"></span></span>
+        <div class="hud-status">
+          <span class="hud-live"><span class="hud-dot"></span>LIVE</span>
+          <span class="hud-time"><span class="hm">--:--</span> <span class="ampm">--</span></span>
+        </div>
+      </div>
+
+      <a id="hud-headline-link" class="hud-cur-event">
+        <span id="hud-headline-badge" class="hud-headline-badge"></span>
+        <span id="hud-headline-text" class="hud-headline-text"></span>
+      </a>
+    </div>
+
+    <div class="hud-ticker">
+      <div class="hud-ticker-viewport">
+        <div id="hud-ticker-track" class="hud-ticker-track"></div>
+      </div>
+      <button id="hud-stat-box" class="hud-stat-box" type="button">
+        <span id="hud-stat-label" class="hud-stat-symbol"></span>
+        <span id="hud-stat-value" class="hud-stat-value"></span>
+      </button>
+    </div>
+  </aside>
+
+  <script src="galileo-button.js"></script>
+  <script src="photo-satellite.js"></script>
   <script src="script.js"></script>
   <script src="macos-launcher.js"></script>
+  <script src="navbar.js"></script>
+  <script src="pointer-effects.js"></script>
+  <script src="projects-data.js"></script>
+  <script src="blogs-data.js"></script>
   <script src="projects-shelf.js"></script>
+  <script src="peacock-logo.js"></script>
+  <script src="rolling-hud.js"></script>
 </body>
 </html>

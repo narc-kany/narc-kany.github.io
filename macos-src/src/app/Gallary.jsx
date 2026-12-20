@@ -36,9 +36,10 @@ import {
   BsLayers
 } from "react-icons/bs";
 import { getDepthPreset } from "../constants/depthWallpapers";
-import { WALLPAPERS, getWallpaperThumb, normalizeWallpaperPath } from "../constants/wallpapers";
+import { PHOTOS, getWallpaperThumb, normalizeWallpaperPath } from "../constants/wallpapers";
 
-const IMAGES = WALLPAPERS.map((wp) => wp.src);
+const IMAGES = PHOTOS.map((photo) => photo.src);
+const photoOf = (src) => PHOTOS.find((photo) => photo.src === src);
 
 // macOS Sidebar Toggle Icon
 const SidebarToggleIcon = () => (
@@ -89,7 +90,7 @@ export default function MacGallery({ windowId }) {
   const [zoomLevel, setZoomLevel] = useState(3); // 1 to 5
   const [lightboxZoom, setLightboxZoom] = useState(1);
   const [downloadNotification, setDownloadNotification] = useState(null);
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(() => window.innerWidth >= 768); // on a phone it would hide the photos
   const [showLockScreenOptions, setShowLockScreenOptions] = useState(false);
   const [tempDepthMode, setTempDepthMode] = useState(false);
   const [depthSliderValue, setDepthSliderValue] = useState(() => {
@@ -441,12 +442,7 @@ export default function MacGallery({ windowId }) {
               <span className={`text-[18px] font-bold capitalize ${isDarkMode ? "text-white" : "text-gray-800"}`}>
                 {activeTab === "recentsaved" ? "Recently Saved" : activeTab === "deleted" ? "Recently Deleted" : activeTab === "people" ? "People & Pets" : activeTab}
               </span>
-              {activeTab === "library" && (
-                <span className="text-[10px] text-gray-400 dark:text-gray-500 font-medium select-none">Jul 15 – 16, 2024</span>
-              )}
-              {activeTab !== "library" && (
-                <span className="text-[10px] text-gray-400 dark:text-gray-500 font-medium select-none">{displayImages.length} items</span>
-              )}
+              <span className="text-[10px] text-gray-400 dark:text-gray-500 font-medium select-none" data-photo-count>{displayImages.length} items</span>
             </div>
           </div>
 
@@ -555,7 +551,8 @@ export default function MacGallery({ windowId }) {
                 >
                   <img
                     src={getWallpaperThumb(img)}
-                    alt={`Photo ${i + 1}`}
+                    alt={photoOf(img)?.alt || `Photo ${i + 1}`}
+                    style={{ objectPosition: photoOf(img)?.focus }}
                     loading="lazy"
                     decoding="async"
                     className="w-full h-full object-cover transform-gpu group-hover:brightness-95 transition-all"
@@ -602,6 +599,7 @@ export default function MacGallery({ windowId }) {
             {/* Close button */}
             <button
               onClick={() => setSelected(null)}
+              aria-label="Close photo"
               className={`absolute top-4 left-4 z-50 p-2 rounded-full transition-all ${
                 isDarkMode 
                   ? "bg-white/10 hover:bg-white/20 text-white" 
@@ -614,6 +612,7 @@ export default function MacGallery({ windowId }) {
             {/* Navigation arrows */}
             <button
               onClick={() => navigateImage(-1)}
+              aria-label="Previous photo"
               className={`absolute left-4 top-1/2 -translate-y-1/2 z-50 p-3 rounded-full transition-all ${
                 isDarkMode 
                   ? "bg-white/10 hover:bg-white/20 text-white" 
@@ -624,6 +623,7 @@ export default function MacGallery({ windowId }) {
             </button>
             <button
               onClick={() => navigateImage(1)}
+              aria-label="Next photo"
               className={`absolute right-4 top-1/2 -translate-y-1/2 z-50 p-3 rounded-full transition-all ${
                 isDarkMode 
                   ? "bg-white/10 hover:bg-white/20 text-white" 
@@ -638,7 +638,7 @@ export default function MacGallery({ windowId }) {
               <motion.img
                 key={selected}
                 src={selected}
-                alt="Selected Photo"
+                alt={photoOf(selected)?.alt || "Selected Photo"}
                 initial={{ opacity: 0, scale: 0.93 }}
                 animate={{ opacity: 1, scale: lightboxZoom }}
                 exit={{ opacity: 0, scale: 0.93 }}

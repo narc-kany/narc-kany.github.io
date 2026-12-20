@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import TrafficLights from "./TrafficLights";
 
 // Apps that draw their own title bar and use the plain light/dark window background.
-const SHOWCASE = new Set(["Pages", "Numbers", "Keynote", "TV", "Podcasts", "AppStore"]);
+const SHOWCASE = new Set(["Pages", "Numbers", "Keynote", "TV", "Podcasts", "AppStore", "Blogs"]);
 
 export default function AppWindow({ window: win }) {
   const close = useAppStore((s) => s.closeApp);
@@ -13,6 +13,7 @@ export default function AppWindow({ window: win }) {
   const minimize = useAppStore((s) => s.minimizeApp);
   const toggleMaximize = useAppStore((s) => s.toggleMaximize);
   const isDarkMode = useAppStore((s) => s.isDarkMode);
+  const focused = useAppStore((s) => s.maxZ === win.z);
   const [isVisible, setIsVisible] = useState(true);
   const [isDragging, setIsDragging] = useState(false);
   const [isResizing, setIsResizing] = useState(false);
@@ -214,6 +215,7 @@ export default function AppWindow({ window: win }) {
                 transition: { duration: 0.16, ease: [0.4, 0, 1, 1] },
               }}
               transition={{ type: "spring", stiffness: 520, damping: 34, mass: 0.7 }}
+              data-focused={focused}
               className={`motion-smooth flex flex-col overflow-hidden ${
                 win.maximized ? "rounded-none" : "rounded-xl"
               } ${

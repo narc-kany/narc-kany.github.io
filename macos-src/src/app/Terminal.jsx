@@ -78,12 +78,12 @@ const COMMANDS = [
   ["ls [dir]", "list files"],
   ["cd <dir>", "change directory"],
   ["cat <file>", "print a file"],
-  ["open <name>", "project, app, notes, messages, finder, safari, resume"],
+  ["open <name>", "project, app, notes, blogs, messages, finder, safari, resume"],
   ["theme [dark|light]", "switch appearance"],
   ["clear", "clear the screen"],
   ["exit", "back to the portfolio"],
 ];
-const OPEN_TARGETS = ["notes", "messages", "finder", "safari", "terminal", "resume", "github", "linkedin", "medium", ...projects.map((p) => p.id), ...apps.map((a) => a.id)];
+const OPEN_TARGETS = ["notes", "blogs", "messages", "finder", "safari", "terminal", "resume", "github", "linkedin", "medium", ...projects.map((p) => p.id), ...apps.map((a) => a.id)];
 
 function uptime() {
   const s = Math.floor((Date.now() - BOOTED) / 1000);
@@ -270,14 +270,14 @@ export default function Terminal({ windowId }) {
           return err(`cat: ${arg}: No such file or directory`);
         }
         case "open": {
-          if (!arg) return err("usage: open <project|app|notes|messages|finder|safari|resume>");
+          if (!arg) return err("usage: open <project|app|notes|blogs|messages|finder|safari|resume>");
           const t = arg.toLowerCase().replace(/\.(app|md)$/, "");
           const links = { resume: profile.resume, github: profile.github, linkedin: profile.linkedin, medium: profile.medium };
           if (links[t]) {
             openExternal(links[t]);
             return print(<Dim>Opening {t} in a new tab…</Dim>);
           }
-          if (["notes", "messages", "finder", "safari", "terminal"].includes(t)) {
+          if (["notes", "blogs", "messages", "finder", "safari", "terminal"].includes(t)) {
             openTarget(t);
             return print(<Dim>Opening {t[0].toUpperCase() + t.slice(1)}…</Dim>);
           }

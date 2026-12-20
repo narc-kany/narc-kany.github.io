@@ -9,7 +9,7 @@ export const useAppStore = create((set, get) => ({
   maxZ: 1,
   isLocked: false,
   isAudioPlaying: false,
-  isDarkMode: localStorage.getItem('os_dark_mode') === 'true',
+  isDarkMode: localStorage.getItem('os_dark_mode') !== 'false',
   currentTrack: songs[0] || NO_TRACK,
   setCurrentTrack: (track) => set({ currentTrack: track }),
   nextTrack: () => set((state) => {

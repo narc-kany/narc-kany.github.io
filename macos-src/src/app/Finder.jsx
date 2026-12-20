@@ -9,6 +9,7 @@ import {
   LazySettings as Settings,
   LazyMacGallery as MacGallery,
   LazyNotes as Notes,
+  LazyBlogs as Blogs,
   LazyTerminal as Terminal,
 } from "./lazyApps.js";
 import { projects as P_PROJECTS, apps as P_APPS, appsCatalogue, profile as P_PROFILE, resolveUrl, openExternal } from "../data/portfolio";
@@ -152,6 +153,16 @@ export default function Finder({ initialPath = "/icloud", windowId, maximized, i
       comp: <Notes />,
       date: "2026-06-15T10:00:00Z",
       size: 12400000
+    },
+    {
+      id: "app_blogs",
+      appId: "Blogs",
+      name: "Blogs.app",
+      type: "app",
+      icon: "icons/blogs.svg",
+      comp: <Blogs />,
+      date: "2026-06-15T10:00:00Z",
+      size: 9600000
     },
     {
       id: "app_terminal",

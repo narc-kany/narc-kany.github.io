@@ -103,7 +103,8 @@ const CharmIcon = () => (
 export default function TopBar({ appTitle = "Finder", setStage }) {
   const isDarkMode = useAppStore((state) => state.isDarkMode);
   const charmVisible = useCharmStore((s) => s.visible);
-  const toggleCharm = useCharmStore((s) => s.toggle);
+  const charmPickerOpen = useCharmStore((s) => s.pickerOpen);
+  const setCharmPickerOpen = useCharmStore((s) => s.setPickerOpen);
   const [ccOpen, setCcOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [username, setUsername] = useState(() => localStorage.getItem("lock_username") || "Sivanesh S");
@@ -647,10 +648,11 @@ export default function TopBar({ appTitle = "Finder", setStage }) {
         <button
           id="dhristi-toggle"
           type="button"
-          aria-label="Toggle Dhristi Bommai charm"
-          aria-pressed={charmVisible}
-          title={charmVisible ? "Hide the charm" : "Hang the charm"}
-          onClick={toggleCharm}
+          aria-label="Choose a hanging charm"
+          aria-haspopup="dialog"
+          aria-expanded={charmPickerOpen}
+          title="Choose a hanging charm"
+          onClick={() => setCharmPickerOpen(!charmPickerOpen)}
           className={`cursor-pointer w-6 h-6 flex items-center justify-center rounded-md transition-colors outline-none hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white/60 ${charmVisible ? "" : "opacity-55"}`}
         >
           <CharmIcon />
